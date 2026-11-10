@@ -18,7 +18,7 @@ Passagens nacionais e internacionais, pacotes e excursões, imigração com segu
 | **Excursões** | Cartões com foto de cada excursão. Inclinam com o mouse e viram ao toque para mostrar roteiro, o que inclui e uma calculadora de reserva (adultos, crianças, local de embarque) que gera a mensagem no WhatsApp. Filtros por tipo. Dados em `data/excursoes.json`. |
 | **Passagens** | Globo 3D interativo (arraste para girar) e painel de partidas. A pessoa escolhe sair do Brasil ou de Portugal, clica num destino e o globo desenha o voo. |
 | **Avaliações** | Depoimentos em vídeo de clientes reais. Tocam sem som enquanto aparecem na tela; "Assistir com som" reinicia o vídeo com áudio, um de cada vez. Os dados do passaporte aparecem borrados. |
-| **Serviços** | Seis cartões com destaque que segue o mouse. Cada um abre o WhatsApp já falando do serviço escolhido. |
+| **Serviços** | Etiquetas de mala numa esteira horizontal. Cada etiqueta abre o WhatsApp já falando do serviço escolhido. |
 | **Documentação** | Passaporte com checklist por motivo da viagem (turismo, morar em Portugal, estudar ou trabalhar). Cada item marcado ganha um carimbo, e o botão envia à Solange o que já está pronto e o que falta. |
 | **Cotação** | Cartão de embarque para preencher. Gera a mensagem no WhatsApp com origem, destino, datas, passageiros, classe e interesse. |
 | **A Solange** | Pilha de fotos da Solange (toque para passar) e uma apresentação curta em primeira pessoa. |

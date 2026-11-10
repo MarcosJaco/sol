@@ -218,38 +218,74 @@
   <p class="reviews__note">Os dados do passaporte foram borrados para proteger a privacidade do cliente.</p>
 </section>
 
-<!-- ============ SERVIÇOS ============ -->
-<section class="svc" id="servicos" aria-labelledby="svc-title">
-  <div class="svc__head">
-    <h2 id="svc-title" class="h2">Tudo o que a sua viagem precisa.</h2>
-    <p class="lede">Toque num serviço e fale direto com a Solange.</p>
+<!-- ============ SERVIÇOS / ESTEIRA ============ -->
+<section class="bags" id="servicos" aria-labelledby="bags-title">
+  <div class="bags__sticky">
+    <div class="bags__head">
+      <h2 id="bags-title" class="h2">Tudo o que a sua viagem precisa, numa só bagagem.</h2>
+      <p class="lede">Toque numa etiqueta e peça o serviço direto no WhatsApp.</p>
+    </div>
+    <div class="bags__belt">
+      <ul class="bags__track" id="bagsTrack">
+        <li class="tag" style="--tilt:-1.2deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">PAX</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
+          <h3>Passagens nacionais e internacionais</h3>
+          <p>Pesquisamos companhias, conexões e tarifas até achar a combinação certa para o seu bolso e o seu horário.</p>
+          <a class="tag__cta" data-wa-service="passagens aéreas" href="#" target="_blank" rel="noopener">Pedir cotação <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag" style="--tilt:1deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">EXC</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>
+          <h3>Pacotes e excursões</h3>
+          <p>Roteiros prontos ou montados do zero, em grupo ou só para você, com tudo encaixado: voo, hotel e passeios.</p>
+          <a class="tag__cta" data-wa-service="pacotes e excursões" href="#" target="_blank" rel="noopener">Quero um roteiro <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag" style="--tilt:-.6deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">IMG</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>
+          <h3>Imigrar com segurança</h3>
+          <p>Orientação para quem vai morar, estudar ou trabalhar fora, com cada documento no lugar antes de embarcar.</p>
+          <a class="tag__cta" data-wa-service="assessoria para imigração" href="#" target="_blank" rel="noopener">Falar sobre imigração <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag" style="--tilt:1.2deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">DOC</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-passport"/></svg>
+          <h3>Suporte com documentação</h3>
+          <p>Passaporte, vistos, autorizações e checklists: você sabe o que precisa, quando precisa e em que ordem.</p>
+          <a class="tag__cta" data-wa-service="suporte com documentação" href="#" target="_blank" rel="noopener">Revisar documentos <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag" style="--tilt:-1deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">HTL</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bed"/></svg>
+          <h3>Hotéis e hospedagem</h3>
+          <p>Bem localizados, com bom custo-benefício e reservados junto com o resto da viagem.</p>
+          <a class="tag__cta" data-wa-service="reserva de hotel" href="#" target="_blank" rel="noopener">Reservar hotel <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag" style="--tilt:.6deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">INS</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg>
+          <h3>Seguro viagem</h3>
+          <p>Exigido em muitos destinos e essencial em todos. A cobertura certa para o seu tipo de viagem.</p>
+          <a class="tag__cta" data-wa-service="seguro viagem" href="#" target="_blank" rel="noopener">Cotar seguro <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="tag tag--navy tag--vip" style="--tilt:-.8deg">
+          <span class="tag__hole" aria-hidden="true"></span>
+          <span class="tag__code">VIP</span>
+          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-headset"/></svg>
+          <h3>Suporte VIP</h3>
+          <p>Atendimento personalizado antes, durante e depois da viagem. Atraso, conexão, dúvida: é só chamar.</p>
+          <a class="tag__cta" data-wa-service="suporte VIP" href="#" target="_blank" rel="noopener">Quero suporte VIP <span aria-hidden="true">→</span></a>
+        </li>
+      </ul>
+    </div>
   </div>
-  <ul class="svc__grid">
-    <li><a class="svc__tile" data-wa-service="passagens aéreas" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg></span>
-      <h3>Passagens</h3><p>Nacionais e internacionais, no melhor preço e horário.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-    <li><a class="svc__tile" data-wa-service="excursões e pacotes" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg></span>
-      <h3>Excursões e pacotes</h3><p>Bate e volta, fins de semana e viagens com hotel.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-    <li><a class="svc__tile" data-wa-service="assessoria para imigração" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
-      <h3>Imigração segura</h3><p>Para quem vai morar, estudar ou trabalhar fora.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-    <li><a class="svc__tile" data-wa-service="suporte com documentação" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-passport"/></svg></span>
-      <h3>Documentação</h3><p>Passaporte, vistos e autorizações, na ordem certa.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-    <li><a class="svc__tile" data-wa-service="seguro viagem" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg></span>
-      <h3>Seguro viagem</h3><p>A cobertura certa para cada destino.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-    <li><a class="svc__tile" data-wa-service="suporte VIP" href="#" target="_blank" rel="noopener">
-      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-headset"/></svg></span>
-      <h3>Suporte VIP</h3><p>Antes, durante e depois da viagem.</p>
-      <span class="svc__go" aria-hidden="true">→</span></a></li>
-  </ul>
 </section>
 
 <!-- ============ DOCUMENTAÇÃO / PASSAPORTE ============ -->

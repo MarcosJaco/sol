@@ -776,12 +776,20 @@
     })
     .catch(() => { $('#excursoes').hidden = true; });
 
-  /* ---------------- service tiles: spotlight follows the pointer ---------------- */
-  if (finePointer) $$('.svc__tile').forEach(t => t.addEventListener('pointermove', e => {
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--x', `${e.clientX - r.left}px`);
-    t.style.setProperty('--y', `${e.clientY - r.top}px`);
-  }));
+  /* ---------------- services belt (pinned horizontal on desktop) ---------------- */
+  const bags = $('#servicos'), track = $('#bagsTrack');
+  let beltOn = false, beltDist = 0, lastBeltX = 0, swing = 0;
+  function measureBelt() {
+    beltOn = innerWidth >= 900 && !reduce;
+    if (!beltOn) {
+      bags.style.height = '';
+      track.style.transform = '';
+      $('.bags__belt').style.setProperty('--belt-w', track.scrollWidth + 'px');
+      return;
+    }
+    beltDist = Math.max(0, track.scrollWidth - innerWidth);
+    bags.style.height = (innerHeight + beltDist + innerHeight * 0.2) + 'px';
+  }
 
   /* ---------------- photo stack (A Solange) ---------------- */
   const stack = $('#stack');
@@ -867,6 +875,19 @@
       hero.style.setProperty('--hp', clamp(y / hh).toFixed(4));
     }
 
+    // belt
+    if (beltOn) {
+      const r = bags.getBoundingClientRect();
+      const total = bags.offsetHeight - vh;
+      const p = clamp(-r.top / total);
+      const x = -p * beltDist;
+      const v = x - lastBeltX;
+      lastBeltX = x;
+      swing = clamp(lerp(swing, v * 0.12, 0.25), -3, 3);
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+      track.style.setProperty('--swing', `${(-swing).toFixed(2)}deg`);
+    }
+
   }
   function pointerLoop() {
     mouse.sx = lerp(mouse.sx, mouse.x, 0.08);
@@ -877,7 +898,7 @@
   }
   if (finePointer && !reduce) requestAnimationFrame(pointerLoop);
 
-  function measureAll() { frame(); }
+  function measureAll() { measureBelt(); frame(); }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { clearTimeout(measureAll._t); measureAll._t = setTimeout(measureAll, 120); });
   addEventListener('load', measureAll);

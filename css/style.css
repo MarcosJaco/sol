@@ -945,39 +945,6 @@ input { font: inherit; color: inherit; }
 }
 
 /* =========================================================
-   SERVIÇOS (spotlight tiles)
-   ========================================================= */
-.svc { background: var(--paper); padding: clamp(80px, 10vw, 130px) var(--gutter); }
-.svc__head { max-width: var(--max); margin: 0 auto 34px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-.svc__head .h2 { margin: 0; max-width: 14ch; }
-.svc__head .lede { margin: 0; max-width: 32ch; }
-.svc__grid { list-style: none; margin: 0 auto; padding: 0; max-width: var(--max); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.svc__tile {
-  --x: 50%; --y: 50%;
-  position: relative; display: block; height: 100%; padding: 28px 28px 30px; border-radius: 22px; text-decoration: none; overflow: hidden; isolation: isolate;
-  background: #fff; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(6,22,55,.04);
-  transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out);
-}
-.svc__tile::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s; background: radial-gradient(260px circle at var(--x) var(--y), rgba(246,184,26,.18), transparent 70%); }
-.svc__tile:hover { transform: translateY(-5px); box-shadow: 0 0 0 1px rgba(246,184,26,.45), var(--shadow-2); }
-.svc__tile:hover::before { opacity: 1; }
-.svc__icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: rgba(28,120,196,.1); color: var(--sky-700); margin-bottom: 22px; transition: background-color .35s, color .35s, transform .5s var(--ease-spring); }
-.svc__icon svg { width: 26px; height: 26px; }
-.svc__tile:hover .svc__icon { background: var(--navy-800); color: var(--gold); transform: rotate(-8deg) scale(1.06); }
-.svc__tile h3 { font-family: var(--f-display); font-weight: 800; font-size: 1.32rem; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 6px; }
-.svc__tile p { margin: 0; color: var(--ink-soft); font-size: .96rem; line-height: 1.45; }
-.svc__go { position: absolute; top: 26px; right: 26px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--navy-700); box-shadow: inset 0 0 0 1.5px var(--line); transition: transform .35s var(--ease-out), background-color .35s, box-shadow .35s; }
-.svc__tile:hover .svc__go { background: var(--gold); box-shadow: none; transform: translateX(3px) rotate(-30deg); }
-@media (max-width: 899px) {
-  .svc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .svc__tile { padding: 20px 18px 22px; border-radius: 18px; }
-  .svc__icon { width: 46px; height: 46px; border-radius: 14px; margin-bottom: 16px; }
-  .svc__tile h3 { font-size: 1.08rem; }
-  .svc__tile p { font-size: .84rem; }
-  .svc__go { top: 18px; right: 16px; width: 32px; height: 32px; }
-}
-
-/* =========================================================
    A SOLANGE (photo stack)
    ========================================================= */
 .about { padding: clamp(90px, 12vw, 160px) var(--gutter); }
