@@ -24,6 +24,7 @@
   function refreshLinks() {
     $$('[data-wa-region]').forEach(a => { a.href = wa(a.dataset.waRegion, MSG_GENERAL); });
     $$('[data-wa-service]').forEach(a => { a.href = wa(region, msgService(a.dataset.waService)); });
+    $$('[data-wa-msg]').forEach(a => { a.href = wa(region, a.dataset.waMsg); });
     $$('[data-region]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.region === region)));
     updatePass && updatePass();
     updateDocsLink && updateDocsLink();
@@ -571,13 +572,13 @@
     ] }
   };
   const STAMPS = [
-    { t: 'LISBOA', s: 'ENTRADA', c: '#C0392B', x: 6, y: 4, r: -12 },
-    { t: 'PARIS', s: 'APROVADO', c: '#1E5BB8', x: 44, y: 0, r: 9, rect: true },
-    { t: 'ROMA', s: 'OK', c: '#1E8E4E', x: 70, y: 30, r: -6 },
-    { t: 'GYN', s: 'GOIÂNIA', c: '#8E44AD', x: 22, y: 46, r: 14, rect: true },
-    { t: 'NYC', s: 'ADMITTED', c: '#D35400', x: 52, y: 50, r: -16 },
-    { t: 'PORTO', s: 'CHEGADA', c: '#0F2C6B', x: 0, y: 66, r: 6 },
-    { t: 'SOL', s: 'VIP', c: '#B7950B', x: 72, y: 70, r: -20, rect: true }
+    { t: 'LISBOA', s: 'ENTRADA', c: '#0F2C6B', x: 6, y: 4, r: -12 },
+    { t: 'PARIS', s: 'APROVADO', c: '#1C78C4', x: 44, y: 0, r: 9, rect: true },
+    { t: 'ROMA', s: 'OK', c: '#B8860B', x: 70, y: 30, r: -6 },
+    { t: 'GYN', s: 'GOIÂNIA', c: '#173C8A', x: 22, y: 46, r: 14, rect: true },
+    { t: 'NYC', s: 'ADMITTED', c: '#B8860B', x: 52, y: 50, r: -16 },
+    { t: 'PORTO', s: 'CHEGADA', c: '#1C78C4', x: 0, y: 66, r: 6 },
+    { t: 'SOL', s: 'VIP', c: '#0F2C6B', x: 72, y: 70, r: -20, rect: true }
   ];
   let purpose = 'turismo';
   const checked = { turismo: new Set(), morar: new Set(), estudar: new Set(), trabalhar: new Set() };
@@ -671,6 +672,47 @@
     fDraw.style.strokeDasharray = fLen;
   }
 
+  /* ---------------- testimonial videos ---------------- */
+  // Muted preview loops while on screen; "Assistir com som" restarts with sound, one at a time.
+  const vcards = $$('.vcard').map(card => {
+    const v = $('video', card), play = $('.vcard__play', card), snd = $('.vcard__sound', card), bar = $('.vcard__bar span', card);
+    const st = { card, v, live: false, visible: false };
+    const setSoundIcon = () => {
+      $('use', snd).setAttribute('href', v.muted ? '#i-mute' : '#i-sound');
+      snd.setAttribute('aria-label', v.muted ? 'Ativar som' : 'Desativar som');
+    };
+    st.toPreview = () => {
+      st.live = false;
+      card.classList.remove('is-live');
+      snd.hidden = true;
+      v.muted = true; v.loop = true;
+      if (st.visible && !reduce) v.play().catch(() => {}); else v.pause();
+    };
+    st.goLive = () => {
+      vcards.forEach(o => { if (o !== st && o.live) o.toPreview(); });
+      st.live = true;
+      card.classList.add('is-live');
+      snd.hidden = false;
+      v.loop = false; v.muted = false; v.currentTime = 0;
+      setSoundIcon();
+      v.play().catch(() => {});
+    };
+    play.addEventListener('click', st.goLive);
+    v.addEventListener('click', () => {
+      if (!st.live) return st.goLive();
+      if (v.paused) v.play().catch(() => {}); else v.pause();
+    });
+    snd.addEventListener('click', () => { v.muted = !v.muted; setSoundIcon(); });
+    v.addEventListener('ended', () => { if (st.live) { v.currentTime = 0; st.toPreview(); } });
+    v.addEventListener('timeupdate', () => { if (v.duration) bar.style.transform = `scaleX(${v.currentTime / v.duration})`; });
+    new IntersectionObserver(([en]) => {
+      st.visible = en.isIntersecting;
+      if (!st.visible) { if (st.live) st.toPreview(); v.pause(); }
+      else if (!st.live && !reduce) v.play().catch(() => {});
+    }, { threshold: 0.3 }).observe(card);
+    return st;
+  });
+
   /* ---------------- reveal ---------------- */
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
@@ -702,7 +744,7 @@
       const x = -p * beltDist;
       const v = x - lastBeltX;
       lastBeltX = x;
-      swing = clamp(lerp(swing, v * 0.25, 0.3), -8, 8);
+      swing = clamp(lerp(swing, v * 0.12, 0.25), -3, 3);
       track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
       track.style.setProperty('--swing', `${(-swing).toFixed(2)}deg`);
     }

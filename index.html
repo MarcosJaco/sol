@@ -29,6 +29,7 @@
   <nav class="nav__links" aria-label="Principal">
     <a href="#rotas">Rotas</a>
     <a href="#servicos">Serviços</a>
+    <a href="#avaliacoes">Avaliações</a>
     <a href="#documentacao">Documentação</a>
     <a href="#cotacao">Cotação</a>
     <a href="#solange">A Solange</a>
@@ -46,6 +47,7 @@
   <nav aria-label="Menu">
     <a href="#rotas">Rotas</a>
     <a href="#servicos">Serviços</a>
+    <a href="#avaliacoes">Avaliações</a>
     <a href="#documentacao">Documentação</a>
     <a href="#cotacao">Cotação</a>
     <a href="#solange">A Solange</a>
@@ -139,6 +141,68 @@
   </div>
 </section>
 
+<!-- ============ AVALIAÇÕES ============ -->
+<section class="reviews" id="avaliacoes" aria-labelledby="reviews-title">
+  <div class="reviews__grid">
+    <div class="reviews__info">
+      <p class="eyebrow">Avaliações de clientes</p>
+      <h2 id="reviews-title" class="h2">Quem viaja com a Solange volta contando.</h2>
+      <p class="lede">Depoimentos reais, gravados pelos próprios clientes: do visto concluído ao embarque no aeroporto.</p>
+      <ul class="reviews__points">
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Atendimento pessoal, do primeiro contato ao embarque</li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Clientes no Brasil e em Portugal</li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Documentação conferida antes de cada passo</li>
+      </ul>
+      <div class="reviews__actions">
+        <a class="btn btn--gold" data-wa-msg="Olá, Solange! Vi os depoimentos no site da Sol Volta ao Mundo e quero planejar a minha viagem com você. ✈️" href="#" target="_blank" rel="noopener">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+          Quero ser o próximo
+        </a>
+        <a class="btn btn--line" href="https://www.instagram.com/sol.voltaaomundo/" target="_blank" rel="noopener">Mais no Instagram</a>
+      </div>
+    </div>
+
+    <div class="reviews__videos">
+      <figure class="vcard">
+        <div class="vcard__frame">
+          <video class="vcard__video" src="assets/videos/depoimento-visto.mp4" poster="assets/videos/depoimento-visto.jpg" playsinline muted loop preload="metadata"></video>
+          <button class="vcard__play" type="button" aria-label="Assistir com som: depoimento do visto concluído">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>
+            <span>Assistir com som</span>
+          </button>
+          <button class="vcard__sound" type="button" aria-label="Desativar som" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg>
+          </button>
+          <span class="vcard__bar" aria-hidden="true"><span></span></span>
+        </div>
+        <figcaption>
+          <span class="vcard__tag">Visto concluído</span>
+          <p>Cliente mostra o visto pronto, feito com a assessoria da Solange.</p>
+        </figcaption>
+      </figure>
+
+      <figure class="vcard">
+        <div class="vcard__frame">
+          <video class="vcard__video" src="assets/videos/depoimento-aeroporto.mp4" poster="assets/videos/depoimento-aeroporto.jpg" playsinline muted loop preload="metadata"></video>
+          <button class="vcard__play" type="button" aria-label="Assistir com som: depoimento gravado no aeroporto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>
+            <span>Assistir com som</span>
+          </button>
+          <button class="vcard__sound" type="button" aria-label="Desativar som" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg>
+          </button>
+          <span class="vcard__bar" aria-hidden="true"><span></span></span>
+        </div>
+        <figcaption>
+          <span class="vcard__tag">Embarque</span>
+          <p>Gravado no aeroporto, já a caminho da viagem.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="reviews__note">Os dados do passaporte foram borrados para proteger a privacidade do cliente.</p>
+</section>
+
 <!-- ============ SERVIÇOS / ESTEIRA ============ -->
 <section class="bags" id="servicos" aria-labelledby="bags-title">
   <div class="bags__sticky">
@@ -148,7 +212,7 @@
     </div>
     <div class="bags__belt">
       <ul class="bags__track" id="bagsTrack">
-        <li class="tag" style="--tilt:-3deg">
+        <li class="tag" style="--tilt:-1.2deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">PAX</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
@@ -156,7 +220,7 @@
           <p>Pesquisamos companhias, conexões e tarifas até achar a combinação certa para o seu bolso e o seu horário.</p>
           <a class="tag__cta" data-wa-service="passagens aéreas" href="#" target="_blank" rel="noopener">Pedir cotação <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag tag--gold" style="--tilt:2deg">
+        <li class="tag" style="--tilt:1deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">EXC</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>
@@ -164,7 +228,7 @@
           <p>Roteiros prontos ou montados do zero, em grupo ou só para você, com tudo encaixado: voo, hotel e passeios.</p>
           <a class="tag__cta" data-wa-service="pacotes e excursões" href="#" target="_blank" rel="noopener">Quero um roteiro <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag tag--navy" style="--tilt:-1.5deg">
+        <li class="tag" style="--tilt:-.6deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">IMG</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>
@@ -172,7 +236,7 @@
           <p>Orientação para quem vai morar, estudar ou trabalhar fora, com cada documento no lugar antes de embarcar.</p>
           <a class="tag__cta" data-wa-service="assessoria para imigração" href="#" target="_blank" rel="noopener">Falar sobre imigração <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag" style="--tilt:3deg">
+        <li class="tag" style="--tilt:1.2deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">DOC</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-passport"/></svg>
@@ -180,7 +244,7 @@
           <p>Passaporte, vistos, autorizações e checklists: você sabe o que precisa, quando precisa e em que ordem.</p>
           <a class="tag__cta" data-wa-service="suporte com documentação" href="#" target="_blank" rel="noopener">Revisar documentos <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag tag--gold" style="--tilt:-2.5deg">
+        <li class="tag" style="--tilt:-1deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">HTL</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bed"/></svg>
@@ -188,7 +252,7 @@
           <p>Bem localizados, com bom custo-benefício e reservados junto com o resto da viagem.</p>
           <a class="tag__cta" data-wa-service="reserva de hotel" href="#" target="_blank" rel="noopener">Reservar hotel <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag" style="--tilt:1.5deg">
+        <li class="tag" style="--tilt:.6deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">INS</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg>
@@ -196,7 +260,7 @@
           <p>Exigido em muitos destinos e essencial em todos. A cobertura certa para o seu tipo de viagem.</p>
           <a class="tag__cta" data-wa-service="seguro viagem" href="#" target="_blank" rel="noopener">Cotar seguro <span aria-hidden="true">→</span></a>
         </li>
-        <li class="tag tag--navy tag--vip" style="--tilt:-2deg">
+        <li class="tag tag--navy tag--vip" style="--tilt:-.8deg">
           <span class="tag__hole" aria-hidden="true"></span>
           <span class="tag__code">VIP</span>
           <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-headset"/></svg>
@@ -457,6 +521,10 @@
   <symbol id="i-bed" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 5v14M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-umbrella" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 0 1 18 0H3zM12 12v6.5a2 2 0 0 1-4 0M12 3v0"/></symbol>
   <symbol id="i-headset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="17" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M19 19c0 1.5-2 2.5-5 2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.5 3 3 6-6.5"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></symbol>
 </svg>
 

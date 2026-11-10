@@ -16,6 +16,7 @@ Passagens nacionais e internacionais, pacotes e excursões, imigração com segu
 |---|---|
 | **Abertura** | Foto da equipe em Paris com o céu recortado: a palavra "MUNDO" fica atrás da Torre Eiffel. Sol, nuvens e avião se movem com a rolagem e o mouse. Painel de aeroporto troca os destinos letra por letra. |
 | **Rotas** | Globo 3D interativo (arraste para girar) e painel de partidas. A pessoa escolhe sair do Brasil ou de Portugal, clica num destino e o globo desenha o voo. |
+| **Avaliações** | Depoimentos em vídeo de clientes reais. Tocam sem som enquanto aparecem na tela; "Assistir com som" reinicia o vídeo com áudio, um de cada vez. Os dados do passaporte aparecem borrados. |
 | **Serviços** | Etiquetas de mala numa esteira horizontal. Cada etiqueta abre o WhatsApp já falando do serviço escolhido. |
 | **Documentação** | Passaporte com checklist por motivo da viagem (turismo, morar em Portugal, estudar ou trabalhar). Cada item marcado ganha um carimbo, e o botão envia à Solange o que já está pronto e o que falta. |
 | **Cotação** | Cartão de embarque para preencher. Gera a mensagem no WhatsApp com origem, destino, datas, passageiros, classe e interesse. |
@@ -40,6 +41,7 @@ sol/
     ├── paris-cutout-m.webp   # mesma foto, versão para celular
     ├── paris.webp            # foto original, usada na polaroid
     ├── paris-original.jpg    # foto original em alta, fonte das versões acima
+    ├── videos/               # depoimentos (mp4) e capas (jpg)
     ├── logo-original.jpg     # logo
     └── favicon.png
 ```
