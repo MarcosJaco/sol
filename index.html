@@ -27,10 +27,10 @@
     <span class="nav__name"><b>Sol</b> Volta ao Mundo</span>
   </a>
   <nav class="nav__links" aria-label="Principal">
-    <a href="#rotas">Rotas</a>
-    <a href="#servicos">Serviços</a>
+    <a href="#excursoes">Excursões</a>
+    <a href="#rotas">Passagens</a>
     <a href="#avaliacoes">Avaliações</a>
-    <a href="#documentacao">Documentação</a>
+    <a href="#servicos">Serviços</a>
     <a href="#cotacao">Cotação</a>
     <a href="#solange">A Solange</a>
   </nav>
@@ -45,10 +45,10 @@
 
 <div class="menu" id="menu" hidden>
   <nav aria-label="Menu">
-    <a href="#rotas">Rotas</a>
-    <a href="#servicos">Serviços</a>
+    <a href="#excursoes">Excursões</a>
+    <a href="#rotas">Passagens</a>
     <a href="#avaliacoes">Avaliações</a>
-    <a href="#documentacao">Documentação</a>
+    <a href="#servicos">Serviços</a>
     <a href="#cotacao">Cotação</a>
     <a href="#solange">A Solange</a>
     <a href="#embarque">Contato</a>
@@ -62,24 +62,21 @@
 <section class="hero" id="topo" aria-labelledby="hero-title">
   <div class="hero__sky" aria-hidden="true">
     <div class="hero__sun"></div>
-    <div class="cloud cloud--a"></div>
-    <div class="cloud cloud--b"></div>
-    <div class="cloud cloud--c"></div>
     <svg class="hero__plane" viewBox="0 0 64 24"><use href="#i-plane-side"/></svg>
   </div>
 
   <div class="hero__copy">
-    <p class="hero__kicker">Agência de viagens e assessoria · Brasil e Portugal</p>
+    <p class="hero__kicker">Excursões · Pacotes · Passagens · Portugal e Brasil</p>
     <h1 id="hero-title">O mundo<br>espera <em>por si.</em></h1>
-    <p class="hero__lead">Passagens nacionais e internacionais, excursões, imigração com segurança e suporte VIP do primeiro clique ao desembarque. Quem cuida de tudo é a Solange, pessoalmente.</p>
+    <p class="hero__lead">Excursões em grupo, pacotes e passagens para todo o mundo. Quem cuida de cada detalhe é a Solange, pessoalmente.</p>
 
     <div class="hero__board" aria-live="polite">
-      <span class="hero__board-label">Próximo embarque</span>
-      <span class="flap" id="heroFlap" data-len="9" aria-label="Paris">PARIS</span>
+      <span class="hero__board-label">Próxima saída</span>
+      <span class="flap" id="heroFlap" data-len="9" aria-label="Fátima">FÁTIMA</span>
     </div>
 
     <div class="hero__actions">
-      <a class="btn btn--gold btn--lg" href="#cotacao">Montar minha cotação</a>
+      <a class="btn btn--gold btn--lg" href="#excursoes">Ver excursões</a>
       <button class="btn btn--glass btn--lg" type="button" data-open-contact>
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
         WhatsApp
@@ -95,11 +92,29 @@
     </picture>
     <div class="hero__stub">
       <span class="hero__stub-top">CARTÃO DE EMBARQUE</span>
-      <span class="hero__stub-route">GYN <svg viewBox="0 0 24 24"><use href="#i-plane"/></svg> CDG</span>
+      <span class="hero__stub-route">LIS <svg viewBox="0 0 24 24"><use href="#i-plane"/></svg> CDG</span>
       <span class="hero__stub-bottom"><span>PORTÃO SOL</span><span>ASSENTO VIP</span></span>
     </div>
     <p class="hero__note">nós em Paris!</p>
   </div>
+</section>
+
+<!-- ============ EXCURSÕES ============ -->
+<section class="exs" id="excursoes" aria-labelledby="exs-title">
+  <div class="exs__head">
+    <div>
+      <p class="eyebrow">Excursões e pacotes</p>
+      <h2 id="exs-title" class="h2">Escolha a sua próxima aventura.</h2>
+    </div>
+    <div class="exs__filters" role="toolbar" aria-label="Filtrar excursões">
+      <button type="button" class="is-on" data-filter="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-filter="bate-e-volta" aria-pressed="false">Bate e volta</button>
+      <button type="button" data-filter="fim-de-semana" aria-pressed="false">Fim de semana</button>
+      <button type="button" data-filter="internacional" aria-pressed="false">Internacional</button>
+    </div>
+  </div>
+  <ul class="exs__grid" id="excGrid" aria-live="polite"></ul>
+  <p class="exs__hint">Toque num cartão para ver o roteiro e reservar o seu lugar.</p>
 </section>
 
 <!-- ============ ROTAS / GLOBO ============ -->
@@ -203,74 +218,38 @@
   <p class="reviews__note">Os dados do passaporte foram borrados para proteger a privacidade do cliente.</p>
 </section>
 
-<!-- ============ SERVIÇOS / ESTEIRA ============ -->
-<section class="bags" id="servicos" aria-labelledby="bags-title">
-  <div class="bags__sticky">
-    <div class="bags__head">
-      <h2 id="bags-title" class="h2">Tudo o que a sua viagem precisa, numa só bagagem.</h2>
-      <p class="lede">Toque numa etiqueta e peça o serviço direto no WhatsApp.</p>
-    </div>
-    <div class="bags__belt">
-      <ul class="bags__track" id="bagsTrack">
-        <li class="tag" style="--tilt:-1.2deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">PAX</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
-          <h3>Passagens nacionais e internacionais</h3>
-          <p>Pesquisamos companhias, conexões e tarifas até achar a combinação certa para o seu bolso e o seu horário.</p>
-          <a class="tag__cta" data-wa-service="passagens aéreas" href="#" target="_blank" rel="noopener">Pedir cotação <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag" style="--tilt:1deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">EXC</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>
-          <h3>Pacotes e excursões</h3>
-          <p>Roteiros prontos ou montados do zero, em grupo ou só para você, com tudo encaixado: voo, hotel e passeios.</p>
-          <a class="tag__cta" data-wa-service="pacotes e excursões" href="#" target="_blank" rel="noopener">Quero um roteiro <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag" style="--tilt:-.6deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">IMG</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>
-          <h3>Imigrar com segurança</h3>
-          <p>Orientação para quem vai morar, estudar ou trabalhar fora, com cada documento no lugar antes de embarcar.</p>
-          <a class="tag__cta" data-wa-service="assessoria para imigração" href="#" target="_blank" rel="noopener">Falar sobre imigração <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag" style="--tilt:1.2deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">DOC</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-passport"/></svg>
-          <h3>Suporte com documentação</h3>
-          <p>Passaporte, vistos, autorizações e checklists: você sabe o que precisa, quando precisa e em que ordem.</p>
-          <a class="tag__cta" data-wa-service="suporte com documentação" href="#" target="_blank" rel="noopener">Revisar documentos <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag" style="--tilt:-1deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">HTL</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bed"/></svg>
-          <h3>Hotéis e hospedagem</h3>
-          <p>Bem localizados, com bom custo-benefício e reservados junto com o resto da viagem.</p>
-          <a class="tag__cta" data-wa-service="reserva de hotel" href="#" target="_blank" rel="noopener">Reservar hotel <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag" style="--tilt:.6deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">INS</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg>
-          <h3>Seguro viagem</h3>
-          <p>Exigido em muitos destinos e essencial em todos. A cobertura certa para o seu tipo de viagem.</p>
-          <a class="tag__cta" data-wa-service="seguro viagem" href="#" target="_blank" rel="noopener">Cotar seguro <span aria-hidden="true">→</span></a>
-        </li>
-        <li class="tag tag--navy tag--vip" style="--tilt:-.8deg">
-          <span class="tag__hole" aria-hidden="true"></span>
-          <span class="tag__code">VIP</span>
-          <svg class="tag__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-headset"/></svg>
-          <h3>Suporte VIP</h3>
-          <p>Atendimento personalizado antes, durante e depois da viagem. Atraso, conexão, dúvida: é só chamar.</p>
-          <a class="tag__cta" data-wa-service="suporte VIP" href="#" target="_blank" rel="noopener">Quero suporte VIP <span aria-hidden="true">→</span></a>
-        </li>
-      </ul>
-    </div>
+<!-- ============ SERVIÇOS ============ -->
+<section class="svc" id="servicos" aria-labelledby="svc-title">
+  <div class="svc__head">
+    <h2 id="svc-title" class="h2">Tudo o que a sua viagem precisa.</h2>
+    <p class="lede">Toque num serviço e fale direto com a Solange.</p>
   </div>
+  <ul class="svc__grid">
+    <li><a class="svc__tile" data-wa-service="passagens aéreas" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg></span>
+      <h3>Passagens</h3><p>Nacionais e internacionais, no melhor preço e horário.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+    <li><a class="svc__tile" data-wa-service="excursões e pacotes" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg></span>
+      <h3>Excursões e pacotes</h3><p>Bate e volta, fins de semana e viagens com hotel.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+    <li><a class="svc__tile" data-wa-service="assessoria para imigração" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
+      <h3>Imigração segura</h3><p>Para quem vai morar, estudar ou trabalhar fora.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+    <li><a class="svc__tile" data-wa-service="suporte com documentação" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-passport"/></svg></span>
+      <h3>Documentação</h3><p>Passaporte, vistos e autorizações, na ordem certa.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+    <li><a class="svc__tile" data-wa-service="seguro viagem" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-umbrella"/></svg></span>
+      <h3>Seguro viagem</h3><p>A cobertura certa para cada destino.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+    <li><a class="svc__tile" data-wa-service="suporte VIP" href="#" target="_blank" rel="noopener">
+      <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-headset"/></svg></span>
+      <h3>Suporte VIP</h3><p>Antes, durante e depois da viagem.</p>
+      <span class="svc__go" aria-hidden="true">→</span></a></li>
+  </ul>
 </section>
 
 <!-- ============ DOCUMENTAÇÃO / PASSAPORTE ============ -->
@@ -407,52 +386,36 @@
   <datalist id="cities"></datalist>
 </section>
 
-<!-- ============ SOLANGE + COMO FUNCIONA ============ -->
+<!-- ============ A SOLANGE ============ -->
 <section class="about" id="solange" aria-labelledby="about-title">
   <div class="about__grid">
-    <figure class="polaroid" data-reveal>
-      <img src="assets/paris.webp" alt="Duas viajantes seguram o banner da Sol Volta ao Mundo em frente à Torre Eiffel, em Paris" width="900" height="1200" loading="lazy">
-      <figcaption>Paris, com a nossa bandeira na mão ✈</figcaption>
-    </figure>
+    <div class="stack" id="stack">
+      <button class="stack__card" type="button" aria-label="Próxima foto">
+        <img src="assets/solange-marina.webp" alt="Selfie da Solange numa marina" width="640" height="853" loading="lazy">
+        <span class="stack__cap">eu, sempre na estrada ✈</span>
+      </button>
+      <button class="stack__card" type="button" aria-label="Próxima foto">
+        <img src="assets/solange-warner.webp" alt="Solange na entrada do Parque Warner, em Madrid" width="640" height="853" loading="lazy">
+        <span class="stack__cap">Parque Warner, Madrid</span>
+      </button>
+      <button class="stack__card" type="button" aria-label="Próxima foto">
+        <img src="assets/paris.webp" alt="Solange e uma cliente com o banner da Sol Volta ao Mundo em frente à Torre Eiffel" width="900" height="1200" loading="lazy">
+        <span class="stack__cap">Paris, com a nossa bandeira</span>
+      </button>
+      <p class="stack__hint" aria-hidden="true">toque para ver a próxima</p>
+    </div>
     <div class="about__text">
-      <h2 id="about-title" class="h2">Aqui você não fala com um robô. Fala com a Solange.</h2>
-      <p class="lede">A Sol Volta ao Mundo nasceu de quem vive a estrada: atendimento de pessoa para pessoa, no Brasil e em Portugal, para quem quer viajar bem e sem dor de cabeça.</p>
+      <p class="script">oi, eu sou a</p>
+      <h2 id="about-title" class="h2">Solange.</h2>
+      <p class="lede">Sonha em viajar? Eu organizo excursões em grupo, monto pacotes e encontro as melhores passagens. Atendo de pessoa para pessoa, no Brasil e em Portugal, e acompanho você do primeiro contato até a volta para casa.</p>
       <blockquote class="about__quote">
         <p>“Mais que passagens, realizamos sonhos.”</p>
-        <cite>Solange, fundadora</cite>
       </blockquote>
+      <button class="btn btn--navy btn--lg" type="button" data-open-contact>
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+        Falar com a Solange
+      </button>
     </div>
-  </div>
-
-  <div class="flight" id="flight">
-    <h3 class="flight__title">Como a sua viagem decola</h3>
-    <svg class="flight__path" id="flightSvg" viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true">
-      <path id="flightTrack" d="M500 0 C 160 160, 160 300, 500 400 S 840 640, 500 800 S 160 1040, 500 1200" fill="none"/>
-      <path id="flightDraw" d="M500 0 C 160 160, 160 300, 500 400 S 840 640, 500 800 S 160 1040, 500 1200" fill="none"/>
-    </svg>
-    <svg class="flight__plane" id="flightPlane" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
-    <ol class="flight__steps">
-      <li class="step" data-reveal>
-        <span class="step__time">Check-in</span>
-        <h4>Você conta o sonho</h4>
-        <p>Destino, datas, orçamento, quem vai junto. Uma mensagem no WhatsApp basta.</p>
-      </li>
-      <li class="step step--right" data-reveal>
-        <span class="step__time">Pesquisa</span>
-        <h4>A Solange compara tudo</h4>
-        <p>Companhias, horários, conexões e hospedagem, até achar as melhores opções para você.</p>
-      </li>
-      <li class="step" data-reveal>
-        <span class="step__time">Embarque</span>
-        <h4>Você aprova e viaja tranquilo</h4>
-        <p>Compra segura, documentação conferida e tudo explicado antes de sair de casa.</p>
-      </li>
-      <li class="step step--right" data-reveal>
-        <span class="step__time">Em voo</span>
-        <h4>Suporte VIP do início ao fim</h4>
-        <p>Durante a viagem, a Solange continua a um toque de distância.</p>
-      </li>
-    </ol>
   </div>
 </section>
 
@@ -525,6 +488,8 @@
   <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".16"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.5 3 3 6-6.5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3" fill="currentColor"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></symbol>
 </svg>
 

@@ -105,7 +105,7 @@
   /* ---------------- hero ---------------- */
   const hero = $('#topo');
   const heroFlap = $('#heroFlap');
-  const HERO_DEST = ['PARIS', 'LISBOA', 'ROMA', 'ORLANDO', 'NOVA YORK', 'PORTO', 'CANCÚN', 'MADRI', 'DUBAI', 'LONDRES'];
+  const HERO_DEST = ['FÁTIMA', 'BERLENGAS', 'MADRID', 'SAARA', 'SALAMANCA', 'PARIS', 'LISBOA', 'ROMA'];
   let heroIdx = 0;
   if (!reduce) setInterval(() => {
     if (scrollY > hero.offsetHeight) return;
@@ -636,41 +636,172 @@
     renderDocs();
   }));
 
-  /* ---------------- services belt (pinned horizontal on desktop) ---------------- */
-  const bags = $('#servicos'), track = $('#bagsTrack');
-  let beltOn = false, beltDist = 0, lastBeltX = 0, swing = 0;
-  function measureBelt() {
-    beltOn = innerWidth >= 900 && !reduce;
-    if (!beltOn) {
-      bags.style.height = '';
-      track.style.transform = '';
-      $('.bags__belt').style.setProperty('--belt-w', track.scrollWidth + 'px');
-      return;
-    }
-    beltDist = Math.max(0, track.scrollWidth - innerWidth);
-    bags.style.height = (innerHeight + beltDist + innerHeight * 0.2) + 'px';
+  /* ---------------- excursões ---------------- */
+  // Dados em data/excursoes.json. No projeto integrador esta URL passa a ser a API (ex.: /api/excursoes).
+  const EXC_URL = 'data/excursoes.json';
+  const excGrid = $('#excGrid');
+  const eur = n => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function stepper(name, label, min, val) {
+    return `<div class="exc__row"><span>${esc(label)}</span>
+      <div class="stepper stepper--dark" role="group" aria-label="${esc(label)}">
+        <button type="button" data-k="${name}" data-d="-1" aria-label="Menos">−</button>
+        <output data-v="${name}" data-min="${min}">${val}</output>
+        <button type="button" data-k="${name}" data-d="1" aria-label="Mais">+</button>
+      </div></div>`;
   }
 
-  /* ---------------- flight path ---------------- */
-  const flight = $('#flight'), fsvg = $('#flightSvg'), fTrack = $('#flightTrack'), fDraw = $('#flightDraw'), fPlane = $('#flightPlane');
-  let fLen = 0;
-  function measureFlight() {
-    const r = fsvg.getBoundingClientRect();
-    const w = r.width, h = r.height;
-    fsvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    fsvg.setAttribute('preserveAspectRatio', 'none');
-    let d;
-    if (innerWidth >= 900) {
-      d = `M ${w / 2} 0 C ${w * .12} ${h * .12}, ${w * .12} ${h * .24}, ${w / 2} ${h * .333} S ${w * .88} ${h * .55}, ${w / 2} ${h * .666} S ${w * .12} ${h * .88}, ${w / 2} ${h}`;
-    } else {
-      const c = w / 2;
-      d = `M ${c} 0 C ${c - 12} ${h * .15}, ${c + 12} ${h * .3}, ${c} ${h * .5} S ${c - 12} ${h * .85}, ${c} ${h}`;
+  function buildExc(x, i) {
+    const li = document.createElement('li');
+    li.className = 'exc';
+    li.dataset.tipo = x.tipo;
+    li.style.setProperty('--i', i);
+    const price = x.preco
+      ? `<span class="exc__price"><small>desde</small>${eur(x.preco)}</span>`
+      : `<span class="exc__price exc__price--ask">Sob consulta</span>`;
+    const people = x.criancaPct ? 'Adultos' : 'Pessoas';
+    li.innerHTML = `
+      <div class="exc__inner">
+        <div class="exc__face exc__front">
+          <img src="${esc(x.foto)}" alt="${esc(x.fotoAlt || x.titulo)}" width="900" height="1125" loading="lazy">
+          <span class="exc__glare" aria-hidden="true"></span>
+          <div class="exc__top"><span class="exc__chip">${esc(x.duracao)}</span>${price}</div>
+          ${x.selo ? `<span class="exc__seal">${esc(x.selo)}</span>` : ''}
+          <div class="exc__info">
+            <span class="exc__when">${esc(x.epoca)}</span>
+            <h3>${esc(x.titulo)}</h3>
+            <p>${esc(x.subtitulo)}</p>
+            <button class="exc__open" type="button">Ver roteiro e reservar
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flip"/></svg></button>
+          </div>
+        </div>
+        <div class="exc__face exc__back">
+          <div class="exc__bhead">
+            <div><span class="exc__chip exc__chip--gold">${esc(x.duracao)}</span><h3>${esc(x.titulo)}</h3></div>
+            <button class="exc__close" type="button" aria-label="Voltar para a foto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flip"/></svg></button>
+          </div>
+          <div class="exc__scroll">
+            <ol class="exc__steps">${x.roteiro.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ol>
+            ${x.inclui && x.inclui.length ? `<ul class="exc__inc">${x.inclui.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+            ${x.nota ? `<p class="exc__note">${esc(x.nota)}</p>` : ''}
+          </div>
+          <div class="exc__book">
+            ${stepper('adultos', people, 1, 1)}
+            ${x.criancaPct ? stepper('criancas', x.criancaLabel || 'Crianças', 0, 0) : ''}
+            ${x.embarques && x.embarques.length ? `<label class="exc__row exc__pick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>
+              <select aria-label="Local de embarque">${x.embarques.map(e => `<option>${esc(e)}</option>`).join('')}</select></label>` : ''}
+            ${x.preco ? `<p class="exc__total"><span>Total estimado</span><b data-total>${eur(x.preco)}</b></p>` : ''}
+            <a class="btn btn--gold exc__wa" href="#" target="_blank" rel="noopener">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Reservar lugar</a>
+          </div>
+        </div>
+      </div>`;
+
+    const front = $('.exc__front', li), back = $('.exc__back', li);
+    back.inert = true;
+    const setFlip = on => {
+      li.classList.toggle('is-flipped', on);
+      front.inert = on; back.inert = !on;
+      if (on) { $$('.exc.is-flipped', excGrid).forEach(o => { if (o !== li) o._flip(false); }); $('.exc__close', li).focus({ preventScroll: true }); }
+      else $('.exc__open', li).focus({ preventScroll: true });
+    };
+    li._flip = on => { li.classList.toggle('is-flipped', on); front.inert = on; back.inert = !on; };
+    front.addEventListener('click', () => setFlip(true));
+    $('.exc__close', li).addEventListener('click', () => setFlip(false));
+
+    // reservation calculator -> WhatsApp (excursions run from Portugal)
+    const counts = { adultos: 1, criancas: 0 };
+    const pick = $('select', li), waBtn = $('.exc__wa', li), totalEl = $('[data-total]', li);
+    const update = () => {
+      let total = null;
+      if (x.preco) total = counts.adultos * x.preco + counts.criancas * x.preco * (100 - (x.criancaPct || 0)) / 100;
+      if (totalEl) totalEl.textContent = eur(total);
+      const lines = [`Olá, Solange! Quero reservar a excursão: ${x.titulo} (${x.duracao}). 🚌`, ''];
+      lines.push(`• ${people}: ${counts.adultos}`);
+      if (x.criancaPct) lines.push(`• ${x.criancaLabel || 'Crianças'}: ${counts.criancas}`);
+      if (pick) lines.push(`• Embarque: ${pick.value}`);
+      if (total != null) lines.push(`• Total estimado: ${eur(total)}`);
+      lines.push('', 'Envio o nome de cada participante. Pode confirmar a próxima data?');
+      waBtn.href = wa('pt', lines.join('\n'));
+    };
+    $$('[data-k]', li).forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.k, out = $(`[data-v="${k}"]`, li);
+      counts[k] = clamp(counts[k] + +b.dataset.d, +out.dataset.min, 60);
+      out.textContent = counts[k];
+      update();
+    }));
+    if (pick) pick.addEventListener('change', update);
+    update();
+
+    // 3D tilt + glare following the pointer (desktop only)
+    if (finePointer && !reduce) {
+      li.addEventListener('pointermove', e => {
+        if (li.classList.contains('is-flipped')) return;
+        const r = li.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        li.style.setProperty('--ry', `${(px - .5) * 12}deg`);
+        li.style.setProperty('--rx', `${(.5 - py) * 10}deg`);
+        li.style.setProperty('--gx', `${px * 100}%`);
+        li.style.setProperty('--gy', `${py * 100}%`);
+      });
+      li.addEventListener('pointerleave', () => { li.style.setProperty('--rx', '0deg'); li.style.setProperty('--ry', '0deg'); });
     }
-    fTrack.setAttribute('d', d);
-    fDraw.setAttribute('d', d);
-    fLen = fDraw.getTotalLength();
-    fDraw.style.strokeDasharray = fLen;
+    return li;
   }
+
+  function filterExc(tipo) {
+    $$('.exs__filters button').forEach(b => { const on = b.dataset.filter === tipo; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    let k = 0;
+    $$('.exc', excGrid).forEach(li => {
+      const show = tipo === 'todas' || li.dataset.tipo === tipo;
+      li._flip && li._flip(false);
+      li.hidden = !show;
+      if (show) { li.style.setProperty('--i', k++); li.classList.remove('is-in'); void li.offsetWidth; li.classList.add('is-in'); }
+    });
+    excGrid.scrollTo && excGrid.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  $$('.exs__filters button').forEach(b => b.addEventListener('click', () => filterExc(b.dataset.filter)));
+
+  fetch(EXC_URL)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(list => {
+      list.forEach((x, i) => excGrid.appendChild(buildExc(x, i)));
+      new IntersectionObserver(([en], obs) => {
+        if (!en.isIntersecting) return;
+        $$('.exc', excGrid).forEach(li => li.classList.add('is-in'));
+        obs.disconnect();
+      }, { threshold: 0.15 }).observe(excGrid);
+    })
+    .catch(() => { $('#excursoes').hidden = true; });
+
+  /* ---------------- service tiles: spotlight follows the pointer ---------------- */
+  if (finePointer) $$('.svc__tile').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--x', `${e.clientX - r.left}px`);
+    t.style.setProperty('--y', `${e.clientY - r.top}px`);
+  }));
+
+  /* ---------------- photo stack (A Solange) ---------------- */
+  const stack = $('#stack');
+  const cards = $$('.stack__card', stack);
+  let order = cards.map((_, i) => i);
+  const layStack = () => order.forEach((ci, pos) => { cards[ci].dataset.pos = pos; cards[ci].tabIndex = pos === 0 ? 0 : -1; });
+  layStack();
+  let busy = false;
+  cards.forEach(card => card.addEventListener('click', () => {
+    if (busy || card.dataset.pos !== '0') return;
+    busy = true;
+    card.classList.add('is-leaving');
+    setTimeout(() => {
+      order.push(order.shift());
+      card.classList.remove('is-leaving');
+      layStack();
+      cards[order[0]].focus({ preventScroll: true });
+      busy = false;
+    }, reduce ? 0 : 380);
+  }));
 
   /* ---------------- testimonial videos ---------------- */
   // Muted preview loops while on screen; "Assistir com som" restarts with sound, one at a time.
@@ -736,32 +867,6 @@
       hero.style.setProperty('--hp', clamp(y / hh).toFixed(4));
     }
 
-    // belt
-    if (beltOn) {
-      const r = bags.getBoundingClientRect();
-      const total = bags.offsetHeight - vh;
-      const p = clamp(-r.top / total);
-      const x = -p * beltDist;
-      const v = x - lastBeltX;
-      lastBeltX = x;
-      swing = clamp(lerp(swing, v * 0.12, 0.25), -3, 3);
-      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-      track.style.setProperty('--swing', `${(-swing).toFixed(2)}deg`);
-    }
-
-    // flight path
-    if (fLen) {
-      const r = flight.getBoundingClientRect();
-      const sr = fsvg.getBoundingClientRect();
-      const p = clamp((vh * 0.62 - sr.top) / sr.height);
-      fDraw.style.strokeDashoffset = (fLen * (1 - p)).toFixed(1);
-      const L = fLen * p;
-      const a = fDraw.getPointAtLength(L);
-      const b = fDraw.getPointAtLength(Math.min(fLen, L + 2));
-      const ang = (L >= fLen - 2) ? 180 : Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90;
-      const ox = sr.left - r.left, oy = sr.top - r.top;
-      fPlane.style.transform = `translate3d(${(ox + a.x - 17).toFixed(1)}px, ${(oy + a.y - 17).toFixed(1)}px, 0) rotate(${ang.toFixed(1)}deg)`;
-    }
   }
   function pointerLoop() {
     mouse.sx = lerp(mouse.sx, mouse.x, 0.08);
@@ -772,7 +877,7 @@
   }
   if (finePointer && !reduce) requestAnimationFrame(pointerLoop);
 
-  function measureAll() { measureBelt(); measureFlight(); frame(); }
+  function measureAll() { frame(); }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { clearTimeout(measureAll._t); measureAll._t = setTimeout(measureAll, 120); });
   addEventListener('load', measureAll);

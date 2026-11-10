@@ -14,13 +14,14 @@ Passagens nacionais e internacionais, pacotes e excursões, imigração com segu
 
 | Seção | O que faz |
 |---|---|
-| **Abertura** | Foto da equipe em Paris com o céu recortado: a palavra "MUNDO" fica atrás da Torre Eiffel. Sol, nuvens e avião se movem com a rolagem e o mouse. Painel de aeroporto troca os destinos letra por letra. |
-| **Rotas** | Globo 3D interativo (arraste para girar) e painel de partidas. A pessoa escolhe sair do Brasil ou de Portugal, clica num destino e o globo desenha o voo. |
+| **Abertura** | Foto da equipe em Paris com o céu recortado: a palavra "MUNDO" fica atrás da Torre Eiffel. Sol e avião se movem com a rolagem e o mouse. Painel de aeroporto troca os destinos letra por letra. |
+| **Excursões** | Cartões com foto de cada excursão. Inclinam com o mouse e viram ao toque para mostrar roteiro, o que inclui e uma calculadora de reserva (adultos, crianças, local de embarque) que gera a mensagem no WhatsApp. Filtros por tipo. Dados em `data/excursoes.json`. |
+| **Passagens** | Globo 3D interativo (arraste para girar) e painel de partidas. A pessoa escolhe sair do Brasil ou de Portugal, clica num destino e o globo desenha o voo. |
 | **Avaliações** | Depoimentos em vídeo de clientes reais. Tocam sem som enquanto aparecem na tela; "Assistir com som" reinicia o vídeo com áudio, um de cada vez. Os dados do passaporte aparecem borrados. |
-| **Serviços** | Etiquetas de mala numa esteira horizontal. Cada etiqueta abre o WhatsApp já falando do serviço escolhido. |
+| **Serviços** | Seis cartões com destaque que segue o mouse. Cada um abre o WhatsApp já falando do serviço escolhido. |
 | **Documentação** | Passaporte com checklist por motivo da viagem (turismo, morar em Portugal, estudar ou trabalhar). Cada item marcado ganha um carimbo, e o botão envia à Solange o que já está pronto e o que falta. |
 | **Cotação** | Cartão de embarque para preencher. Gera a mensagem no WhatsApp com origem, destino, datas, passageiros, classe e interesse. |
-| **A Solange** | Foto em polaroid e um "como funciona" com um avião que segue a rolagem. |
+| **A Solange** | Pilha de fotos da Solange (toque para passar) e uma apresentação curta em primeira pessoa. |
 | **Contato** | WhatsApp do Brasil e de Portugal, Instagram e botão flutuante. |
 
 O site funciona no celular, e as animações são reduzidas quando o aparelho pede movimento reduzido.
@@ -35,13 +36,17 @@ sol/
 ├── css/
 │   └── style.css       # estilos e cores da marca
 ├── js/
-│   └── main.js         # interações, globo, cotação e links do WhatsApp
+│   └── main.js         # interações, globo, excursões, cotação e links do WhatsApp
+├── data/
+│   └── excursoes.json  # excursões exibidas (no projeto integrador, virá da API)
 └── assets/
     ├── paris-cutout.webp     # foto de Paris sem o céu (desktop)
     ├── paris-cutout-m.webp   # mesma foto, versão para celular
     ├── paris.webp            # foto original, usada na polaroid
     ├── paris-original.jpg    # foto original em alta, fonte das versões acima
     ├── videos/               # depoimentos (mp4) e capas (jpg)
+    ├── excursoes/            # fotos dos cartões de excursão
+    ├── solange-*.webp        # fotos da Solange
     ├── logo-original.jpg     # logo
     └── favicon.png
 ```
@@ -98,6 +103,12 @@ Use só números, com o código do país e sem `+`, espaços ou traços. Os núm
 ```
 
 **Destinos do globo**: lista `DESTS` em `js/main.js`, com nome, país, código do aeroporto e coordenadas.
+
+---
+
+## Créditos das imagens
+
+Fotos de Fátima, Berlengas e Saara: [Unsplash](https://unsplash.com/license) (licença Unsplash, uso livre). As demais fotos são da Solange e de clientes, usadas com autorização.
 
 ---
 

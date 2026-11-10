@@ -1,0 +1,84 @@
+[
+  {
+    "id": "fatima",
+    "tipo": "bate-e-volta",
+    "titulo": "Fátima",
+    "subtitulo": "Dia da Mãe no Santuário",
+    "epoca": "Maio · Dia da Mãe",
+    "duracao": "Bate e volta",
+    "preco": 35,
+    "foto": "assets/excursoes/fatima.webp",
+    "fotoAlt": "Basílica do Santuário de Fátima sob céu azul",
+    "roteiro": [
+      ["Ida", "Saída de autocarro"],
+      ["Dia", "Santuário de Fátima: fé, agradecimento e tempo livre"],
+      ["Volta", "Regresso no mesmo dia"]
+    ],
+    "inclui": ["Transporte ida e volta"],
+    "embarques": [],
+    "nota": "Traga a sua mãe, família e amigos."
+  },
+  {
+    "id": "berlengas",
+    "tipo": "fim-de-semana",
+    "titulo": "Berlengas",
+    "subtitulo": "Ilha, grutas e noite de campismo",
+    "epoca": "Sábado e domingo",
+    "duracao": "2 dias · 1 noite",
+    "preco": null,
+    "foto": "assets/excursoes/berlengas.webp",
+    "fotoAlt": "Caminho de pedra até o Forte de São João Baptista, nas Berlengas",
+    "roteiro": [
+      ["Sáb 05h30", "Saída de Braga, embarque no Porto às 06h30"],
+      ["11h00", "Barco de Peniche para a ilha"],
+      ["Tarde", "Praia, trilhos, grutas e o Forte de São João Baptista"],
+      ["Noite", "Convívio e acampamento"],
+      ["Dom 13h30", "Regresso a Peniche, chegada a Braga às 19h00"]
+    ],
+    "inclui": [],
+    "embarques": ["Braga", "Porto"],
+    "nota": null
+  },
+  {
+    "id": "warner",
+    "tipo": "internacional",
+    "titulo": "Parque Warner, Madrid e Salamanca",
+    "subtitulo": "Três dias por Espanha, de autocarro",
+    "epoca": "Verão",
+    "duracao": "3 dias · 2 noites",
+    "preco": 330,
+    "criancaPct": 50,
+    "criancaLabel": "Crianças (4 a 10 anos)",
+    "sinalPct": 50,
+    "selo": "A Solange esteve lá",
+    "foto": "assets/excursoes/warner.webp",
+    "fotoAlt": "Solange na entrada do Parque Warner, em Madrid",
+    "roteiro": [
+      ["Dia 1", "Parque Warner o dia todo, almoço e jantar incluídos"],
+      ["Dia 2", "City tour por Madrid"],
+      ["Dia 3", "Salamanca e regresso"]
+    ],
+    "inclui": ["Autocarro", "Entrada no parque", "Hotel 3*/4*", "Refeições", "Tour leader", "Seguro"],
+    "embarques": ["Almada (00:10)", "Marquês de Pombal (00:30)", "Sete Rios (00:45)"],
+    "nota": "Realiza-se com o mínimo de 35 participantes."
+  },
+  {
+    "id": "saara",
+    "tipo": "internacional",
+    "titulo": "Deserto do Saara",
+    "subtitulo": "Marrocos e uma noite sob as estrelas",
+    "epoca": "Sob consulta",
+    "duracao": "5 dias · 4 noites",
+    "preco": null,
+    "foto": "assets/excursoes/saara.webp",
+    "fotoAlt": "Caravana de camelos nas dunas do Saara ao pôr do sol",
+    "roteiro": [
+      ["Riads", "Alojamento tradicional marroquino"],
+      ["Passeios", "Com guia e deslocações incluídas"],
+      ["Deserto", "Noite no acampamento sob as estrelas"]
+    ],
+    "inclui": ["Riads", "Guia", "Deslocações", "Passeios", "Pequenos-almoços"],
+    "embarques": [],
+    "nota": "Voo não incluído: ajudamos a encontrar a melhor tarifa."
+  }
+]
