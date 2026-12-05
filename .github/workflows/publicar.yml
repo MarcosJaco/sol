@@ -1,0 +1,79 @@
+# Compila o servidor em todo push e pull request. Quando a main muda,
+# entra na VPS e atualiza o site com git pull.
+#
+# A chave usada aqui só consegue fazer uma coisa na VPS: o authorized_keys
+# prende ela ao comando "cd /var/www/sol && git pull --ff-only".
+# Configuração: deploy/PUBLICACAO-AUTOMATICA.md
+
+name: Compilar e publicar
+
+on:
+  push:
+    branches: [main, projeto-integrador]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compilar servidor e cliente
+        run: dotnet build api/Sol.slnx -c Release
+
+      - name: Conferir o JSON das excursões
+        run: python3 -m json.tool data/excursoes.json > /dev/null
+
+  publicar:
+    needs: compilar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: producao
+    concurrency:
+      group: publicar
+      cancel-in-progress: false
+    steps:
+      - name: Atualizar o site na VPS
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USUARIO: ${{ secrets.VPS_USUARIO }}
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$CHAVE" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::warning::Secrets da VPS ainda não configurados. Veja deploy/PUBLICACAO-AUTOMATICA.md."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # StrictHostKeyChecking=yes: se a VPS não for a de sempre, a conexão para.
+          ssh -i ~/.ssh/deploy \
+              -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              "${USUARIO:-ubuntu}@$HOST"
+          rm -f ~/.ssh/deploy
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Avisar se o servidor C# mudou
+        if: github.event_name == 'push'
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$ANTES" 2>/dev/null && ! git diff --quiet "$ANTES" HEAD -- api/; then
+            echo "::warning::O código em api/ mudou. O site já foi atualizado, mas o servidor C# precisa ser publicado de novo (Passo 5 do deploy/PASSO-A-PASSO.md)."
+          fi

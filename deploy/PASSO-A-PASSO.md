@@ -267,11 +267,11 @@ Opcional: teste o HTTPS em https://www.ssllabs.com/ssltest/ (a nota esperada é 
 
 ## Depois: como atualizar
 
-- **Mudou só o site** (HTML, CSS, JS, imagens): `cd /var/www/sol && git pull`. Não precisa reiniciar nada.
+- **Mudou só o site** (HTML, CSS, JS, imagens): `cd /var/www/sol && git pull`. Não precisa reiniciar nada. Com a [publicação automática](PUBLICACAO-AUTOMATICA.md) configurada, nem isso: o GitHub faz sozinho a cada mudança na `main`.
 - **Mudou o servidor C#:** repita o Passo 5 e rode `sudo systemctl restart sol-api`.
 - **Preço, vagas e visibilidade:** a Solange muda pelo painel. O `data/excursoes.json` só é lido na primeira vez, para encher o banco vazio.
 
 ## Ainda falta (próximos passos)
 
 - Cópia de segurança diária do banco (`pg_dump` agendado).
-- Publicação automática pelo GitHub Actions (Passos 10 e 11 do outro guia).
+- Publicação automática pelo GitHub Actions: o workflow já está no repositório, falta seguir [PUBLICACAO-AUTOMATICA.md](PUBLICACAO-AUTOMATICA.md).

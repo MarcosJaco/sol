@@ -109,6 +109,8 @@ sol/
 
 O site roda numa VPS (Ubuntu, Nginx). O guia [deploy/PASSO-A-PASSO.md](deploy/PASSO-A-PASSO.md) leva o servidor C# e o PostgreSQL para lá, com HTTPS do Let's Encrypt e o Nginx como proxy reverso. A pasta `deploy/` tem a configuração do Nginx, o serviço do systemd e o modelo do arquivo de segredos (sem valores).
 
+Depois de configurada, a publicação é automática: a cada mudança na `main`, o GitHub Actions compila o servidor e entra na VPS para rodar `git pull`, com uma chave que só consegue fazer isso. A configuração está em [deploy/PUBLICACAO-AUTOMATICA.md](deploy/PUBLICACAO-AUTOMATICA.md).
+
 ## Publicar o site no GitHub Pages
 
 Settings → Pages → branch `main`, pasta `/ (root)`. Fica em https://marcosjaco.github.io/sol/ (sem o servidor, só a parte estática).
