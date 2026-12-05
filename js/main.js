@@ -1,4 +1,4 @@
-/* Sol Volta ao Mundo · interactions */
+/* Sol Volta ao Mundo: interações do site */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -18,8 +18,8 @@
   let region = store.get('svm-region') || (tz.startsWith('Europe/') ? 'pt' : 'br');
 
   const wa = (reg, text) => `https://wa.me/${PHONES[reg] || PHONES.br}?text=${encodeURIComponent(text)}`;
-  const MSG_GENERAL = 'Olá, Solange! Vim pelo site da Sol Volta ao Mundo e gostaria de atendimento. ✈️';
-  const msgService = (s) => `Olá, Solange! Vim pelo site da Sol Volta ao Mundo e tenho interesse em ${s}. Pode me ajudar? ✈️`;
+  const MSG_GENERAL = 'Olá, Solange! Vi o seu site e queria falar sobre uma viagem.';
+  const msgService = (s) => `Olá, Solange! Vi no site e queria saber mais sobre ${s}.`;
 
   function refreshLinks() {
     $$('[data-wa-region]').forEach(a => { a.href = wa(a.dataset.waRegion, MSG_GENERAL); });
@@ -31,7 +31,7 @@
   }
   function setRegion(r) { region = r; store.set('svm-region', r); refreshLinks(); }
 
-  /* contact dialog */
+  /* janela de contato */
   const dlg = $('#contact');
   $$('[data-open-contact]').forEach(b => b.addEventListener('click', () => {
     closeMenu();
@@ -42,7 +42,7 @@
     if (e.target.closest('.contact__opt')) setTimeout(() => dlg.close(), 150);
   });
 
-  /* ---------------- split-flap ---------------- */
+  /* ---------------- letreiro de aeroporto ---------------- */
   const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÃÂÁÉÍÓÚÇ0123456789-';
   function makeFlap(el) {
     const len = +el.dataset.len || el.textContent.trim().length;
@@ -79,7 +79,7 @@
   }
   $$('.flap').forEach(makeFlap);
 
-  /* ---------------- nav + menu ---------------- */
+  /* ---------------- menu ---------------- */
   const nav = $('#nav'), burger = $('#burger'), menu = $('#menu');
   function openMenu() {
     menu.hidden = false;
@@ -102,7 +102,7 @@
   $$('a', menu).forEach(a => a.addEventListener('click', closeMenu));
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
-  /* ---------------- hero ---------------- */
+  /* ---------------- abertura ---------------- */
   const hero = $('#topo');
   const heroFlap = $('#heroFlap');
   const HERO_DEST = ['FÁTIMA', 'BERLENGAS', 'MADRID', 'SAARA', 'SALAMANCA', 'PARIS', 'LISBOA', 'ROMA'];
@@ -123,7 +123,7 @@
     hero.addEventListener('pointerleave', () => { mouse.x = 0; mouse.y = 0; });
   }
 
-  /* ---------------- routes board + globe ---------------- */
+  /* ---------------- painel de partidas + globo ---------------- */
   const ORIGINS = {
     br: { name: 'Brasil', code: 'BR', coord: [-47.9, -15.8] },
     pt: { name: 'Portugal', code: 'PT', coord: [-9.14, 38.72] }
@@ -188,7 +188,7 @@
     $('#rcFrom').textContent = o.code;
     $('#rcTo').textContent = d[2];
     $('#rcName').textContent = `${o.name} para ${d[4]}`;
-    $('#rcWa').href = wa(origin, `Olá, Solange! Vim pelo site da Sol Volta ao Mundo e quero cotar uma viagem: ${o.name} → ${d[4]} (${d[2]}). Pode me ajudar? ✈️`);
+    $('#rcWa').href = wa(origin, `Olá, Solange! Queria uma cotação de passagem: ${o.name} para ${d[4]} (${d[2]}).`);
     if (!skipGlobe && globe) globe.setRoute(o.coord, d[3]);
   }
 
@@ -210,7 +210,7 @@
     setTimeout(() => (fFrom.value ? fName : fFrom).focus({ preventScroll: true }), reduce ? 0 : 900);
   });
 
-  /* Globe (d3 orthographic on canvas) */
+  /* Globo (projeção ortográfica do d3 num canvas) */
   let globe = null;
   function createGlobe(canvas) {
     const d3 = window.d3;
@@ -275,7 +275,7 @@
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = g; ctx.fill();
       ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; ctx.stroke();
 
-      // land dots
+      // pontos dos continentes
       ctx.fillStyle = '#a9d0f5';
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
@@ -289,12 +289,12 @@
       }
       ctx.globalAlpha = 1;
 
-      // rim light
+      // brilho na borda
       const rim = ctx.createRadialGradient(c, c, R * .82, c, c, R);
       rim.addColorStop(0, 'rgba(106,174,224,0)'); rim.addColorStop(1, 'rgba(106,174,224,.35)');
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = rim; ctx.fill();
 
-      // destination pins
+      // destinos
       const list = DESTS[origin];
       list.forEach((d, i) => {
         const p = project(d[3], c, center, 0);
@@ -309,7 +309,7 @@
         }
         if (sel) label(d[4], p.x, p.y, '#fff');
       });
-      // origin
+      // origem
       const op = project(ORIGINS[origin].coord, c, center, 0);
       if (op.vis) {
         ctx.beginPath(); ctx.arc(op.x, op.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -317,7 +317,7 @@
         label(ORIGINS[origin].name, op.x, op.y, '#FFE3A1', true);
       }
 
-      // route arc
+      // arco da rota
       if (route) {
         const t = reduce ? 1 : clamp((now - arcStart) / 1300);
         const n = 80, pts = [];
@@ -334,7 +334,7 @@
         }
         ctx.strokeStyle = '#F6B81A'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.stroke();
 
-        // plane: draws the line, then keeps commuting along it
+        // avião: desenha a linha e depois fica indo e voltando nela
         let ps = t;
         if (t >= 1 && !reduce) ps = ((now - arcStart - 1300) % 3600) / 3600;
         if (!reduce || t < 1) {
@@ -395,7 +395,7 @@
       kick();
     }
 
-    // drag to spin
+    // arrastar para girar
     canvas.addEventListener('pointerdown', e => {
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
       anim = null;
@@ -431,7 +431,7 @@
   }
   if (!globe) $('#globeWrap').classList.add('is-fallback');
 
-  /* ---------------- boarding pass ---------------- */
+  /* ---------------- cartão de embarque (cotação) ---------------- */
   const pass = $('#pass');
   const fFrom = $('#fFrom'), fTo = $('#fTo'), fName = $('#fName'), fGo = $('#fGo'), fBack = $('#fBack'), fPax = $('#fPax');
   const CITIES = {
@@ -498,7 +498,7 @@
     if (fGo.value) fBack.min = fGo.value;
 
     const lines = [
-      'Olá, Solange! ✈️ Vim pelo site da Sol Volta ao Mundo e quero uma cotação:',
+      'Olá, Solange! Queria uma cotação:',
       ''
     ];
     if (fName.value.trim()) lines.push(`• Passageiro: ${fName.value.trim()}`);
@@ -509,7 +509,7 @@
     lines.push(`• Passageiros: ${pax}`);
     lines.push(`• Classe: ${choice('classe')}`);
     lines.push(`• Procuro: ${choice('interesse')}`);
-    lines.push('', 'Pode me ajudar?');
+    lines.push('', 'Fico no aguardo.');
     $('#passSend').href = wa(region, lines.join('\n'));
   };
   [fFrom, fTo, fName, fGo, fBack].forEach(i => i.addEventListener('input', () => updatePass()));
@@ -522,17 +522,17 @@
     if (!fTo.value.trim()) {
       e.preventDefault();
       pass.classList.remove('is-shake'); void pass.offsetWidth; pass.classList.add('is-shake');
-      hint.textContent = 'Primeiro diga para onde quer ir ✈';
+      hint.textContent = 'Falta dizer para onde você quer ir.';
       fTo.focus();
       return;
     }
-    hint.textContent = 'Mensagem pronta no WhatsApp. É só enviar!';
+    hint.textContent = 'Abrimos o WhatsApp com a mensagem pronta. É só enviar.';
     pass.classList.add('is-sent');
     clearTimeout(sentTimer);
     sentTimer = setTimeout(() => { pass.classList.remove('is-sent'); hint.textContent = ''; }, 3600);
   });
 
-  /* ---------------- documents passport ---------------- */
+  /* ---------------- passaporte de documentos ---------------- */
   const DOCS = {
     turismo: { label: 'Turismo', items: [
       ['Passaporte válido', 'Com pelo menos 6 meses de validade além da data de volta.'],
@@ -618,9 +618,9 @@
     const d = DOCS[purpose];
     const have = d.items.filter((_, i) => checked[purpose].has(i)).map(x => `• ${x[0]}`);
     const miss = d.items.filter((_, i) => !checked[purpose].has(i)).map(x => `• ${x[0]}`);
-    const lines = [`Olá, Solange! Vim pelo site da Sol Volta ao Mundo e quero revisar minha documentação para: ${d.label}.`, ''];
-    if (have.length) lines.push('✅ Já tenho:', ...have, '');
-    if (miss.length) lines.push('⏳ Ainda falta ou tenho dúvida:', ...miss, '');
+    const lines = [`Olá, Solange! Queria ajuda com a documentação. Motivo da viagem: ${d.label}.`, ''];
+    if (have.length) lines.push('Já tenho:', ...have, '');
+    if (miss.length) lines.push('Falta ou tenho dúvida:', ...miss, '');
     lines.push('Pode me orientar?');
     $('#docsWa').href = wa(region, lines.join('\n'));
   };
@@ -637,10 +637,15 @@
   }));
 
   /* ---------------- excursões ---------------- */
-  // Dados em data/excursoes.json. No projeto integrador esta URL passa a ser a API (ex.: /api/excursoes).
-  const EXC_URL = 'data/excursoes.json';
+  // Cliente da API (servidor C# em api/). Os caminhos são relativos: quando o site é servido pela API,
+  // "api/excursoes" vai para o servidor. Sem servidor (ex.: GitHub Pages), usa o arquivo estático.
+  let apiOn = false;
+  const loadExc = () => fetch('api/excursoes', { headers: { Accept: 'application/json' } })
+    .then(r => { if (!r.ok) throw new Error(r.status); apiOn = true; return r.json(); })
+    .catch(() => fetch('data/excursoes.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
   const excGrid = $('#excGrid');
-  const eur = n => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  const eur = n => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(+n) ? 0 : 2 }).format(n);
+  const STATUS = { 'ultimos-lugares': 'Últimos lugares', esgotada: 'Esgotada' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   function stepper(name, label, min, val) {
@@ -669,6 +674,7 @@
           <div class="exc__top"><span class="exc__chip">${esc(x.duracao)}</span>${price}</div>
           ${x.selo ? `<span class="exc__seal">${esc(x.selo)}</span>` : ''}
           <div class="exc__info">
+            ${STATUS[x.situacao] ? `<span class="exc__status exc__status--${esc(x.situacao)}">${STATUS[x.situacao]}</span>` : ''}
             <span class="exc__when">${esc(x.epoca)}</span>
             <h3>${esc(x.titulo)}</h3>
             <p>${esc(x.subtitulo)}</p>
@@ -692,9 +698,9 @@
             ${x.criancaPct ? stepper('criancas', x.criancaLabel || 'Crianças', 0, 0) : ''}
             ${x.embarques && x.embarques.length ? `<label class="exc__row exc__pick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>
               <select aria-label="Local de embarque">${x.embarques.map(e => `<option>${esc(e)}</option>`).join('')}</select></label>` : ''}
-            ${x.preco ? `<p class="exc__total"><span>Total estimado</span><b data-total>${eur(x.preco)}</b></p>` : ''}
+            ${x.preco ? `<p class="exc__total"><span>Total estimado<small data-sinal></small></span><b data-total>${eur(x.preco)}</b></p>` : ''}
             <a class="btn btn--gold exc__wa" href="#" target="_blank" rel="noopener">
-              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Reservar lugar</a>
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>${x.situacao === 'esgotada' ? 'Entrar na lista de espera' : 'Reservar lugar'}</a>
           </div>
         </div>
       </div>`;
@@ -711,20 +717,43 @@
     front.addEventListener('click', () => setFlip(true));
     $('.exc__close', li).addEventListener('click', () => setFlip(false));
 
-    // reservation calculator -> WhatsApp (excursions run from Portugal)
+    // calculadora da reserva -> WhatsApp (as excursões saem de Portugal)
     const counts = { adultos: 1, criancas: 0 };
-    const pick = $('select', li), waBtn = $('.exc__wa', li), totalEl = $('[data-total]', li);
-    const update = () => {
-      let total = null;
-      if (x.preco) total = counts.adultos * x.preco + counts.criancas * x.preco * (100 - (x.criancaPct || 0)) / 100;
+    const pick = $('select', li), waBtn = $('.exc__wa', li), totalEl = $('[data-total]', li), sinalEl = $('[data-sinal]', li);
+    const full = x.situacao === 'esgotada';
+    const render = (total, sinal) => {
       if (totalEl) totalEl.textContent = eur(total);
-      const lines = [`Olá, Solange! Quero reservar a excursão: ${x.titulo} (${x.duracao}). 🚌`, ''];
+      if (sinalEl) sinalEl.textContent = sinal != null ? ` · sinal ${eur(sinal)}` : '';
+      const lines = [full
+        ? `Olá, Solange! Vi que a excursão ${x.titulo} esgotou. Pode me colocar na lista de espera?`
+        : `Olá, Solange! Quero reservar a excursão ${x.titulo} (${x.duracao}).`, ''];
       lines.push(`• ${people}: ${counts.adultos}`);
       if (x.criancaPct) lines.push(`• ${x.criancaLabel || 'Crianças'}: ${counts.criancas}`);
       if (pick) lines.push(`• Embarque: ${pick.value}`);
       if (total != null) lines.push(`• Total estimado: ${eur(total)}`);
-      lines.push('', 'Envio o nome de cada participante. Pode confirmar a próxima data?');
+      if (sinal != null) lines.push(`• Sinal para reservar: ${eur(sinal)}`);
+      lines.push('', 'Qual é a próxima data? Já te mando o nome de cada um.');
       waBtn.href = wa('pt', lines.join('\n'));
+    };
+    // Com o servidor no ar, o valor oficial vem de POST /api/orcamento (que também calcula o sinal).
+    // Enquanto a resposta não chega, ou sem servidor, mostra a conta feita aqui no navegador.
+    let quoteTimer, quoteSeq = 0;
+    const update = () => {
+      const local = x.preco ? counts.adultos * x.preco + counts.criancas * x.preco * (100 - (x.criancaPct || 0)) / 100 : null;
+      render(local, null);
+      if (!apiOn || !x.preco || full) return;
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(() => {
+        const seq = ++quoteSeq;
+        fetch('api/orcamento', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ excursaoId: x.id, adultos: counts.adultos, criancas: counts.criancas, embarque: pick ? pick.value : null }),
+        })
+          .then(r => (r.ok ? r.json() : null))
+          .then(o => { if (o && seq === quoteSeq) render(o.total, o.sinal); })
+          .catch(() => {});
+      }, 150);
     };
     $$('[data-k]', li).forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.k, out = $(`[data-v="${k}"]`, li);
@@ -735,7 +764,7 @@
     if (pick) pick.addEventListener('change', update);
     update();
 
-    // 3D tilt + glare following the pointer (desktop only)
+    // inclinação 3D e reflexo seguindo o mouse (só no computador)
     if (finePointer && !reduce) {
       li.addEventListener('pointermove', e => {
         if (li.classList.contains('is-flipped')) return;
@@ -764,8 +793,7 @@
   }
   $$('.exs__filters button').forEach(b => b.addEventListener('click', () => filterExc(b.dataset.filter)));
 
-  fetch(EXC_URL)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  loadExc()
     .then(list => {
       list.forEach((x, i) => excGrid.appendChild(buildExc(x, i)));
       new IntersectionObserver(([en], obs) => {
@@ -776,7 +804,7 @@
     })
     .catch(() => { $('#excursoes').hidden = true; });
 
-  /* ---------------- services belt (pinned horizontal on desktop) ---------------- */
+  /* ---------------- esteira de serviços (horizontal e fixa no computador) ---------------- */
   const bags = $('#servicos'), track = $('#bagsTrack');
   let beltOn = false, beltDist = 0, lastBeltX = 0, swing = 0;
   function measureBelt() {
@@ -791,7 +819,7 @@
     bags.style.height = (innerHeight + beltDist + innerHeight * 0.2) + 'px';
   }
 
-  /* ---------------- photo stack (A Solange) ---------------- */
+  /* ---------------- pilha de fotos (A Solange) ---------------- */
   const stack = $('#stack');
   const cards = $$('.stack__card', stack);
   let order = cards.map((_, i) => i);
@@ -811,8 +839,8 @@
     }, reduce ? 0 : 380);
   }));
 
-  /* ---------------- testimonial videos ---------------- */
-  // Muted preview loops while on screen; "Assistir com som" restarts with sound, one at a time.
+  /* ---------------- vídeos de depoimento ---------------- */
+  // Sem som enquanto aparece na tela; "Assistir com som" recomeça com áudio, um vídeo por vez.
   const vcards = $$('.vcard').map(card => {
     const v = $('video', card), play = $('.vcard__play', card), snd = $('.vcard__sound', card), bar = $('.vcard__bar span', card);
     const st = { card, v, live: false, visible: false };
@@ -852,13 +880,13 @@
     return st;
   });
 
-  /* ---------------- reveal ---------------- */
+  /* ---------------- aparecer ao rolar ---------------- */
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
   }), { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
   $$('[data-reveal]').forEach(el => io.observe(el));
 
-  /* ---------------- main loop ---------------- */
+  /* ---------------- laço de animação ---------------- */
   const waFloat = $('.wa-float');
   let ticking = false;
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
@@ -869,13 +897,13 @@
     nav.classList.toggle('is-solid', y > 40);
     waFloat.classList.toggle('is-on', y > vh * 0.5);
 
-    // hero parallax
+    // parallax da abertura
     const hh = hero.offsetHeight;
     if (y < hh + 50) {
       hero.style.setProperty('--hp', clamp(y / hh).toFixed(4));
     }
 
-    // belt
+    // esteira
     if (beltOn) {
       const r = bags.getBoundingClientRect();
       const total = bags.offsetHeight - vh;
@@ -903,7 +931,7 @@
   addEventListener('resize', () => { clearTimeout(measureAll._t); measureAll._t = setTimeout(measureAll, 120); });
   addEventListener('load', measureAll);
 
-  /* ---------------- init ---------------- */
+  /* ---------------- início ---------------- */
   $('#year').textContent = new Date().getFullYear();
   renderBoard(true);
   selectDest(0);
