@@ -1,12 +1,16 @@
-# .NET
-bin/
-obj/
-.vs/
-*.user
+# saída do Maven (inclui os .jar gerados)
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
 
 # segredos locais nunca vão para o repositório
-appsettings.*.local.json
+# (o configurar.ps1 grava em %USERPROFILE%\.sol-api, fora daqui)
 .env
-
-# saída do dotnet publish (Passo 5 do deploy)
-publicar/
+*.p12
+segredos.properties

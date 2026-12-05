@@ -637,7 +637,7 @@
   }));
 
   /* ---------------- excursões ---------------- */
-  // Cliente da API (servidor C# em api/). Os caminhos são relativos: quando o site é servido pela API,
+  // Cliente da API (servidor Java em api/). Os caminhos são relativos: quando o site é servido pela API,
   // "api/excursoes" vai para o servidor. Sem servidor (ex.: GitHub Pages), usa o arquivo estático.
   let apiOn = false;
   const loadExc = () => fetch('api/excursoes', { headers: { Accept: 'application/json' } })

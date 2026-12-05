@@ -133,7 +133,7 @@ Se a etapa **publicar** mostrar o aviso "Secrets da VPS ainda não configurados"
 
 ## O que o robô não faz
 
-- **Não publica o servidor C#.** Ele só atualiza os arquivos. Quando o código em `api/` muda, a execução mostra um aviso amarelo, e aí é preciso repetir o Passo 5 do [PASSO-A-PASSO.md](PASSO-A-PASSO.md) e reiniciar o serviço. Automatizar isso exigiria dar ao robô permissão de root, o que desfaz a trava.
+- **Não publica o servidor Java.** Ele só atualiza os arquivos. Quando o código em `api/` muda, a execução mostra um aviso amarelo, e aí é preciso repetir o Passo 5 do [PASSO-A-PASSO.md](PASSO-A-PASSO.md) e reiniciar o serviço. Automatizar isso exigiria dar ao robô permissão de root, o que desfaz a trava.
 - **Não mexe no banco.** Preço, vagas e visibilidade continuam pelo painel.
 
 ## Se a chave vazar ou não for mais usada

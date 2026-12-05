@@ -1,8 +1,9 @@
-# Serviço do systemd que mantém o Sol.Api rodando (sobe junto com a VPS e reinicia se cair).
+# Serviço do systemd que mantém o servidor Java (sol-api.jar) rodando:
+# sobe junto com a VPS e reinicia se cair.
 # Instalação: sudo cp sol-api.service /etc/systemd/system/
 
 [Unit]
-Description=Sol Volta ao Mundo - servidor C# (Sol.Api)
+Description=Sol Volta ao Mundo - servidor Java (sol-api)
 After=network.target postgresql.service
 Wants=postgresql.service
 
@@ -10,15 +11,18 @@ Wants=postgresql.service
 User=solapi
 Group=solapi
 WorkingDirectory=/opt/sol-api
-ExecStart=/opt/sol-api/Sol.Api
 EnvironmentFile=/etc/sol-api/sol-api.env
+# 256 MB de memória bastam para o site; se faltar, o Java encerra e o systemd reinicia.
+ExecStart=/usr/bin/java -Xmx256m -XX:+ExitOnOutOfMemoryError -jar /opt/sol-api/sol-api.jar
+# O Java sai com 143 quando recebe o SIGTERM do "systemctl stop": é desligamento normal.
+SuccessExitStatus=143
+TimeoutStopSec=30
 Restart=always
 RestartSec=5
-KillSignal=SIGINT
 SyslogIdentifier=sol-api
 
-# Endurecimento: o processo não ganha privilégios, não escreve no sistema,
-# não enxerga /home e só abre conexões de rede comuns.
+# Endurecimento: o processo não ganha privilégios, não escreve no sistema
+# (só no /tmp próprio), não enxerga /home e só abre conexões de rede comuns.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

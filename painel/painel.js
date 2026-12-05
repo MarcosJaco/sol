@@ -464,10 +464,12 @@
     msg.textContent = '';
     busy(btn, true, 'Salvando…');
     try {
-      await api('POST', '/admin/senha', { senhaAtual: f.senhaAtual.value, novaSenha: f.novaSenha.value });
+      const r = await api('POST', '/admin/senha', { senhaAtual: f.senhaAtual.value, novaSenha: f.novaSenha.value });
+      // Trocar a senha encerra as outras sessões; esta continua com o token novo.
+      if (r && r.token) { token = r.token; agendarExpiracao(r.expiraEm); }
       f.reset();
       dlg.close();
-      toast('Senha alterada. Use a nova senha no próximo login.');
+      toast('Senha alterada. Outras sessões abertas foram encerradas.');
     } catch (err) {
       if (!token) return;
       msg.textContent = Object.values(err.errors).flat().join(' ') || err.message;

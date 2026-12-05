@@ -2,7 +2,7 @@
 
 Site da agência de viagens da Solange, que atende clientes no Brasil e em Portugal. Tem as excursões em grupo que ela organiza, cotação de passagens, serviços de documentação e imigração, e todo contato termina no WhatsApp com a mensagem já escrita.
 
-O mesmo repositório é o meu Projeto Integrador III-A (Análise e Desenvolvimento de Sistemas, PUC Goiás): um servidor em C# guarda as excursões e o site, um painel e um programa de terminal consultam esse servidor por HTTPS.
+O mesmo repositório é o meu Projeto Integrador III-A (Análise e Desenvolvimento de Sistemas, PUC Goiás): um servidor em Java (Spring Boot) guarda as excursões e o site, um painel e um programa de terminal consultam esse servidor por HTTPS.
 
 ![A Solange e uma cliente em Paris](assets/paris.webp)
 
@@ -17,41 +17,54 @@ Agora:
 - o que é interno (custo, margem, fornecedor, número de vagas, observações) fica no banco e nunca sai na rota pública.
 
 ```
- Site (navegador)    ─┐                      ┌───────────────────────────┐      ┌────────────┐
- Painel da Solange   ─┼── HTTPS (TLS) ─────► │ Sol.Api (C#, ASP.NET Core)│ ───► │ PostgreSQL │
- Sol.Cli (terminal)  ─┘   JSON               │ valida, filtra e calcula  │      │            │
-                                             └───────────────────────────┘      └────────────┘
+ Site (navegador)    ─┐                      ┌────────────────────────────┐      ┌────────────┐
+ Painel da Solange   ─┼── HTTPS (TLS) ─────► │ sol-api (Java, Spring Boot)│ ───► │ PostgreSQL │
+ sol-cli (terminal)  ─┘   JSON               │ valida, filtra e calcula   │      │            │
+                                             └────────────────────────────┘      └────────────┘
 ```
 
 ## Como rodar (Windows)
 
-Precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download) e do [PostgreSQL](https://www.postgresql.org/download/).
+Precisa do [JDK 21](https://adoptium.net/temurin/releases/?version=21) (`winget install EclipseAdoptium.Temurin.21.JDK`) e do [PostgreSQL](https://www.postgresql.org/download/). O Maven não precisa ser instalado: o `mvnw.cmd` da pasta `api` baixa a versão certa e confere o SHA-256 do download.
 
-**1. Configurar (só uma vez).** O script confia no certificado HTTPS de desenvolvimento, cria o banco e o usuário `sol_app` e guarda os segredos com `dotnet user-secrets`. Ele pede a senha do `postgres` e a senha que a Solange vai usar no painel.
+**1. Configurar (só uma vez).** O script cria um certificado HTTPS para `localhost` e marca como confiável no Windows, cria o banco e o usuário `sol_app` e guarda os segredos em `%USERPROFILE%\.sol-api\segredos.properties`, fora do repositório. Ele pede a senha do `postgres` e a senha que a Solange vai usar no painel.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File api\configurar.ps1
 ```
 
-**2. Subir o servidor.** Na primeira vez ele cria as tabelas e importa `data/excursoes.json`.
+**2. Compilar e subir o servidor.** O `package` compila o servidor e o cliente e roda os testes. Na primeira vez o servidor cria as tabelas (Flyway) e importa `data/excursoes.json`.
 
 ```powershell
-dotnet run --project api/Sol.Api
+cd api
+.\mvnw.cmd package
+java -jar sol-api\target\sol-api.jar
 ```
 
 - site: https://localhost:7124
 - painel: https://localhost:7124/painel
 
-**3. Cliente de terminal** (em outro terminal). Sem argumentos abre um menu; também aceita comandos diretos:
+**3. Cliente de terminal** (em outro terminal, na pasta `api`). Sem argumentos abre um menu; também aceita comandos diretos:
 
 ```powershell
-dotnet run --project api/Sol.Cli
-dotnet run --project api/Sol.Cli -- listar internacional
-dotnet run --project api/Sol.Cli -- ver warner
-dotnet run --project api/Sol.Cli -- orcamento warner 2 1
+java -jar sol-cli\target\sol-cli.jar
+java -jar sol-cli\target\sol-cli.jar listar internacional
+java -jar sol-cli\target\sol-cli.jar ver warner
+java -jar sol-cli\target\sol-cli.jar orcamento warner 2 1
 ```
 
-Cada requisição mostra a rota, o código de resposta, o tempo e a versão do TLS. Se o certificado não for confiável, o cliente recusa a conexão em vez de seguir sem segurança.
+Cada requisição mostra a rota, o código de resposta, o tempo, a versão do HTTP e do TLS e a cifra usada. Se o certificado não for confiável, o cliente recusa a conexão e mostra qual certificado recebeu, em vez de seguir sem segurança. `--servidor https://...` (ou a variável `SOL_API`) aponta para outro servidor.
+
+**Testes.** Os de unidade rodam sempre. Os de integração (API inteira com banco de verdade) rodam quando há um banco de teste vazio configurado:
+
+```powershell
+$env:SOL_TESTE_BANCO_URL = "jdbc:postgresql://localhost:5432/sol_teste"
+$env:SOL_TESTE_BANCO_USUARIO = "sol_teste"
+$env:SOL_TESTE_BANCO_SENHA = "..."
+.\mvnw.cmd verify
+```
+
+No GitHub Actions eles rodam sempre, com um PostgreSQL descartável.
 
 Sem servidor (no GitHub Pages, por exemplo) o site continua de pé: lê `data/excursoes.json` e faz a conta do orçamento no navegador. Só o painel depende do servidor.
 
@@ -65,20 +78,22 @@ Sem servidor (no GitHub Pages, por exemplo) o site continua de pé: lê `data/ex
 | `POST /api/admin/login` | público, com limite | devolve um token JWT de 2 horas |
 | `GET /api/admin/excursoes` | token | lista com os dados internos |
 | `PATCH /api/admin/excursoes/{id}` | token | altera preço, custo, fornecedor, vagas, observações e visibilidade |
-| `POST /api/admin/senha` | token, com limite | troca a senha |
+| `POST /api/admin/senha` | token, com limite | troca a senha, encerra as outras sessões e devolve um token novo |
 
 O `PATCH` segue o JSON Merge Patch: campo que não vem não muda, campo com `null` é apagado. `{"preco": null}` deixa a excursão como "sob consulta". Qualquer campo fora da lista permitida (`titulo`, `id`...) faz a requisição inteira ser recusada.
 
 ## Segurança
 
-- **HTTPS obrigatório.** Pedido à API por HTTP leva 400 sem nenhum dado; as páginas redirecionam para HTTPS. Em produção entra HSTS.
-- **Dado interno não vaza.** A rota pública devolve um DTO sem os campos internos. Das vagas o cliente só vê "Últimos lugares" ou "Esgotada".
-- **Senha e token.** Senha guardada com PBKDF2 (`PasswordHasher`), token JWT assinado com HMAC-SHA256. Usuário que não existe e senha errada dão a mesma resposta no mesmo tempo, para não dar pista de quais logins existem.
-- **Força bruta.** 5 tentativas de login por minuto por IP, 120 requisições por minuto no geral, corpo de no máximo 64 KB.
-- **Entrada validada no servidor.** Tipo, tamanho e faixa de cada campo. O EF Core usa consultas parametrizadas e a busca trata `%` e `_` como texto.
-- **Segredos fora do Git.** Senha do banco, chave do JWT e senha inicial ficam nos user-secrets (ou em variáveis de ambiente no servidor).
-- **Menor privilégio.** A API conecta como `sol_app`, que não é administrador do PostgreSQL. O servidor só entrega `index.html`, `css/`, `js/`, `assets/` e `painel/`.
+- **HTTPS obrigatório.** Pedido à API por HTTP leva 400 sem nenhum dado; as páginas redirecionam para HTTPS. O servidor aceita só TLS 1.3 e 1.2. Em produção entra HSTS.
+- **Dado interno não vaza.** A rota pública devolve um record sem os campos internos. Das vagas o cliente só vê "Últimos lugares" ou "Esgotada".
+- **Senha.** Guardada com PBKDF2-HMAC-SHA256, 600 mil iterações e sal aleatório (recomendação atual da OWASP). Hash antigo é refeito no próximo login. Usuário que não existe e senha errada dão a mesma resposta no mesmo tempo, para não dar pista de quais logins existem.
+- **Token.** JWT assinado com HMAC-SHA256 (Spring Security), com emissor, público e validade de 2 horas conferidos. Trocar a senha invalida na hora todos os tokens anteriores.
+- **Força bruta.** 5 tentativas de login (e de troca de senha) por minuto por IP, 120 requisições por minuto no geral, com `Retry-After`. Corpo de no máximo 64 KB, inclusive quando chega em partes.
+- **Entrada validada no servidor.** Tipo, tamanho e faixa de cada campo, com a mensagem de erro por campo. O JPA usa consultas parametrizadas e a busca trata `%` e `_` como texto. O banco também tem `CHECK` em tipo, preço e vagas.
+- **Segredos fora do Git.** Senha do banco, chave do JWT e senha inicial ficam em `%USERPROFILE%\.sol-api` (legível só pelo usuário) ou em variáveis de ambiente no servidor.
+- **Menor privilégio.** A API conecta como `sol_app`, que não é administrador do PostgreSQL. O servidor só entrega `index.html`, `css/`, `js/`, `assets/` e `painel/`. Na VPS roda com um usuário de sistema sem shell.
 - **Navegador.** `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy`.
+- **Erros.** Respostas de erro em JSON sem stack trace e sem versão do servidor.
 - **Log.** Login recusado, troca de senha e cada alteração (quem, qual excursão, quais campos) vão para o log, sem caracteres de controle.
 - **LGPD/RGPD.** O servidor não guarda nome nem telefone de cliente. A reserva continua sendo feita no WhatsApp.
 
@@ -90,11 +105,14 @@ sol/
 ├── data/excursoes.json     carga inicial do banco e reserva para quando não há servidor
 ├── painel/                 painel da Solange
 ├── assets/                 fotos, vídeos de depoimento, logo
-└── api/
-    ├── Sol.Api/            servidor: Program.cs, Endpoints/, Models/, Dtos/, Data/, Seguranca/
-    ├── Sol.Cli/            cliente de terminal (Spectre.Console)
-    ├── db/criar-banco.sql
-    └── configurar.ps1
+├── deploy/                 Nginx, systemd e guias da VPS
+└── api/                    projeto Maven (Java 21)
+    ├── sol-api/            servidor Spring Boot: publico/, admin/, excursao/, seguranca/, erro/, site/, config/
+    │   └── src/main/resources/db/migration/   tabelas (Flyway)
+    ├── sol-cli/            cliente de terminal (java.net.http, sem framework)
+    ├── db/criar-banco.sql  cria o usuário sol_app e o banco
+    ├── configurar.ps1      configuração local (certificado, banco, segredos)
+    └── mvnw.cmd            Maven wrapper
 ```
 
 ## Onde mexer
@@ -107,9 +125,9 @@ sol/
 
 ## Publicar na VPS
 
-O site roda numa VPS (Ubuntu, Nginx). O guia [deploy/PASSO-A-PASSO.md](deploy/PASSO-A-PASSO.md) leva o servidor C# e o PostgreSQL para lá, com HTTPS do Let's Encrypt e o Nginx como proxy reverso. A pasta `deploy/` tem a configuração do Nginx, o serviço do systemd e o modelo do arquivo de segredos (sem valores).
+O site roda numa VPS (Ubuntu, Nginx). O guia [deploy/PASSO-A-PASSO.md](deploy/PASSO-A-PASSO.md) leva o servidor Java e o PostgreSQL para lá, com HTTPS do Let's Encrypt e o Nginx como proxy reverso. A pasta `deploy/` tem a configuração do Nginx, o serviço do systemd e o modelo do arquivo de segredos (sem valores).
 
-Depois de configurada, a publicação é automática: a cada mudança na `main`, o GitHub Actions compila o servidor e entra na VPS para rodar `git pull`, com uma chave que só consegue fazer isso. A configuração está em [deploy/PUBLICACAO-AUTOMATICA.md](deploy/PUBLICACAO-AUTOMATICA.md).
+Depois de configurada, a publicação é automática: a cada mudança na `main`, o GitHub Actions compila e testa o servidor e entra na VPS para rodar `git pull`, com uma chave que só consegue fazer isso. A configuração está em [deploy/PUBLICACAO-AUTOMATICA.md](deploy/PUBLICACAO-AUTOMATICA.md).
 
 ## Publicar o site no GitHub Pages
 

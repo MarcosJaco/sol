@@ -1,13 +1,13 @@
-# Colocar o servidor C# e o HTTPS na VPS
+# Colocar o servidor Java e o HTTPS na VPS
 
 Continuação do deploy da VPS. Hoje o Nginx entrega os arquivos do site direto, por HTTP. No fim deste guia fica assim:
 
 ```
-visitante ──HTTPS──► Nginx (porta 443) ──► Sol.Api em 127.0.0.1:5000 ──► PostgreSQL em 127.0.0.1:5432
+visitante ──HTTPS──► Nginx (porta 443) ──► sol-api.jar em 127.0.0.1:5000 ──► PostgreSQL em 127.0.0.1:5432
                      só ele fala com a internet    invisível de fora           invisível de fora
 ```
 
-O firewall continua igual (22, 80 e 443). O servidor C# e o banco escutam só dentro da própria máquina, então não precisam de porta nova.
+O firewall continua igual (22, 80 e 443). O servidor Java e o banco escutam só dentro da própria máquina, então não precisam de porta nova.
 
 Faça **um passo por vez** e só siga quando a conferência do passo der certo.
 
@@ -72,7 +72,7 @@ Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do camin
 
 ## Passo 2: trazer o código novo
 
-No GitHub, aprove o pull request do Projeto Integrador (ele leva o servidor C#, o painel e estes arquivos para a `main`). Depois, na VPS:
+No GitHub, aprove o pull request do Projeto Integrador (ele leva o servidor Java, o painel e estes arquivos para a `main`). Depois, na VPS:
 
 ```bash
 cd /var/www/sol && git status --short && git fetch && git reset --hard origin/main
@@ -84,9 +84,18 @@ Desta vez é `reset` e não `pull`: em 05/12/2026 o histórico da `main` foi ree
 
 ---
 
-## Passo 3: usuário do serviço e arquivo de segredos
+## Passo 3: Java, usuário do serviço e arquivo de segredos
 
-O servidor C# vai rodar com um usuário próprio, sem senha, sem pasta pessoal e sem poder abrir um terminal. Se alguém um dia explorar uma falha nele, fica preso a esse usuário.
+Instale só o necessário para **rodar** Java (o JRE, sem compilador e sem interface gráfica):
+
+```bash
+sudo apt install openjdk-21-jre-headless -y
+java -version
+```
+
+Tem que aparecer `openjdk version "21...`.
+
+O servidor vai rodar com um usuário próprio, sem senha, sem pasta pessoal e sem poder abrir um terminal. Se alguém um dia explorar uma falha nele, fica preso a esse usuário.
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin solapi
@@ -101,15 +110,14 @@ JWT=$(openssl rand -hex 32)
 SENHA_SOL=$(openssl rand -base64 12)
 
 sudo tee /etc/sol-api/sol-api.env > /dev/null <<EOF
-ASPNETCORE_ENVIRONMENT=Production
-ASPNETCORE_URLS=http://127.0.0.1:5000
-AllowedHosts=$DOMINIO
-Site__Raiz=/var/www/sol
-ConnectionStrings__Sol=Host=localhost;Port=5432;Database=sol_viagens;Username=sol_app;Password=$SENHA_DB
-Jwt__Chave=$JWT
-Admin__Usuario=solange
-Admin__SenhaInicial=$SENHA_SOL
-DOTNET_EnableDiagnostics=0
+SPRING_PROFILES_ACTIVE=producao
+SOL_SITE_RAIZ=/var/www/sol
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/sol_viagens
+SPRING_DATASOURCE_USERNAME=sol_app
+SPRING_DATASOURCE_PASSWORD=$SENHA_DB
+SOL_JWT_CHAVE=$JWT
+SOL_ADMIN_USUARIO=solange
+SOL_ADMIN_SENHA_INICIAL=$SENHA_SOL
 EOF
 
 sudo chmod 600 /etc/sol-api/sol-api.env
@@ -128,7 +136,7 @@ sudo ls -l /etc/sol-api/sol-api.env
 
 Tem que aparecer `-rw-------` e dono `root`.
 
-**Conceito:** segredo nunca vai para o Git. O modelo sem valores está em `deploy/sol-api.env.exemplo`; o arquivo de verdade só existe na VPS.
+**Conceito:** segredo nunca vai para o Git. O modelo sem valores está em `deploy/sol-api.env.exemplo`; o arquivo de verdade só existe na VPS. O `SPRING_PROFILES_ACTIVE=producao` liga as configurações da VPS (`application-producao.properties`): porta 5000 só em `127.0.0.1`, HTTPS por conta do Nginx e o cabeçalho HSTS.
 
 ---
 
@@ -150,34 +158,31 @@ sudo ss -tlnp | grep 5432
 Tem que aparecer só `127.0.0.1:5432` (e talvez `[::1]:5432`), nunca `0.0.0.0`. Ou seja, o banco não aceita conexão de fora.
 
 > Se você fechou o terminal e perdeu a `SENHA_DB`, recupere do arquivo:
-> `SENHA_DB=$(sudo grep -oP 'Password=\K[^;]+' /etc/sol-api/sol-api.env)`
+> `SENHA_DB=$(sudo grep -oP '^SPRING_DATASOURCE_PASSWORD=\K.*' /etc/sol-api/sol-api.env)`
 
 ---
 
-## Passo 5: publicar o servidor C# (no seu PC)
+## Passo 5: compilar o servidor (no seu PC) e mandar para a VPS
 
 No PowerShell, na pasta `sol` do repositório:
 
 ```powershell
-dotnet publish api/Sol.Api -c Release -r linux-x64 --self-contained true -o publicar/sol-api
-scp -r publicar/sol-api ubuntu@IP_DA_VPS:~/sol-api-nova
+api\mvnw.cmd -f api\pom.xml package
+scp api\sol-api\target\sol-api.jar ubuntu@IP_DA_VPS:~/sol-api.jar
 ```
 
-`--self-contained` junta o .NET dentro da pasta, então a VPS não precisa ter o .NET instalado.
+O Maven compila, roda os testes e gera um arquivo só, `sol-api.jar`, com o servidor e as bibliotecas dentro. A VPS só precisa do Java instalado no Passo 3.
 
 Na VPS, copie para o lugar definitivo:
 
 ```bash
-sudo rm -rf /opt/sol-api/*
-sudo cp -r ~/sol-api-nova/. /opt/sol-api/
-sudo chown -R root:root /opt/sol-api
-sudo chmod 755 /opt/sol-api/Sol.Api
-rm -rf ~/sol-api-nova
+sudo install -o root -g root -m 644 ~/sol-api.jar /opt/sol-api/sol-api.jar
+rm ~/sol-api.jar
 ```
 
-Os arquivos ficam do root: o `solapi` consegue rodar o programa, mas não consegue alterá-lo.
+O arquivo fica do root: o `solapi` consegue ler e rodar, mas não consegue alterar.
 
-**Conferir:** `ls -l /opt/sol-api/Sol.Api` mostra `-rwxr-xr-x root root`.
+**Conferir:** `ls -l /opt/sol-api/sol-api.jar` mostra `-rw-r--r-- root root`.
 
 ---
 
@@ -196,7 +201,7 @@ Tem que aparecer `active (running)`. Para ver o que o servidor escreveu:
 sudo journalctl -u sol-api -n 30 --no-pager
 ```
 
-Na primeira vez ele cria as tabelas, importa as excursões e cria o login da Solange.
+Na primeira vez ele cria as tabelas (com o Flyway), importa as excursões e cria o login da Solange. O Java leva uns 10 segundos para subir: se o `curl` abaixo falhar logo de cara, espere um pouco e repita.
 
 **Conferir:**
 
@@ -210,13 +215,13 @@ O primeiro tem que dar **400**: o servidor recusa a API sem HTTPS. O segundo fin
 Depois do primeiro login funcionar, apague a senha inicial do arquivo (ela só é usada quando ainda não existe nenhum login):
 
 ```bash
-sudo sed -i '/^Admin__SenhaInicial=/d' /etc/sol-api/sol-api.env
+sudo sed -i '/^SOL_ADMIN_SENHA_INICIAL=/d' /etc/sol-api/sol-api.env
 sudo systemctl restart sol-api
 ```
 
 ---
 
-## Passo 7: Nginx repassando para o C#
+## Passo 7: Nginx repassando para o servidor Java
 
 Guarde a configuração atual e troque pela nova:
 
@@ -228,7 +233,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Se o `nginx -t` reclamar, volte a anterior com `sudo cp ~/nginx-sol-antes.conf /etc/nginx/sites-available/sol` e me mande o erro.
 
-**Conceito:** isso é um **proxy reverso**. O Nginx cuida do HTTPS e repassa cada pedido para o C#, avisando por cabeçalho (`X-Forwarded-Proto`) que a conexão chegou cifrada e qual é o IP real do visitante. Agora quem decide o que pode ser entregue é o servidor C#: código-fonte, README e scripts deixam de ser acessíveis.
+**Conceito:** isso é um **proxy reverso**. O Nginx cuida do HTTPS e repassa cada pedido para o servidor Java, avisando por cabeçalho (`X-Forwarded-Proto`) que a conexão chegou cifrada e qual é o IP real do visitante. Agora quem decide o que pode ser entregue é o servidor Java: código-fonte, README e scripts deixam de ser acessíveis.
 
 ---
 
@@ -241,7 +246,7 @@ curl.exe -sI http://SEU_DOMINIO/
 curl.exe -s https://SEU_DOMINIO/api/excursoes
 curl.exe -s -o NUL -w "%{http_code}`n" https://SEU_DOMINIO/README.md
 curl.exe -sI https://SEU_DOMINIO/ | findstr /i "strict content-security x-frame server"
-dotnet run --project api/Sol.Cli -- orcamento warner 2 1 --servidor https://SEU_DOMINIO
+java -jar api\sol-cli\target\sol-cli.jar orcamento warner 2 1 --servidor https://SEU_DOMINIO
 ```
 
 | O que testar | Esperado |
@@ -270,7 +275,7 @@ Opcional: teste o HTTPS em https://www.ssllabs.com/ssltest/ (a nota esperada é 
 ## Depois: como atualizar
 
 - **Mudou só o site** (HTML, CSS, JS, imagens): `cd /var/www/sol && git pull`. Não precisa reiniciar nada. Com a [publicação automática](PUBLICACAO-AUTOMATICA.md) configurada, nem isso: o GitHub faz sozinho a cada mudança na `main`.
-- **Mudou o servidor C#:** repita o Passo 5 e rode `sudo systemctl restart sol-api`.
+- **Mudou o servidor Java** (pasta `api/`): repita o Passo 5 e rode `sudo systemctl restart sol-api`.
 - **Preço, vagas e visibilidade:** a Solange muda pelo painel. O `data/excursoes.json` só é lido na primeira vez, para encher o banco vazio.
 
 ## Ainda falta (próximos passos)
