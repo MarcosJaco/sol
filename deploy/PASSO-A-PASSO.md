@@ -75,8 +75,10 @@ Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do camin
 No GitHub, aprove o pull request do Projeto Integrador (ele leva o servidor C#, o painel e estes arquivos para a `main`). Depois, na VPS:
 
 ```bash
-cd /var/www/sol && git pull
+cd /var/www/sol && git status --short && git fetch && git reset --hard origin/main
 ```
+
+Desta vez é `reset` e não `pull`: em 05/12/2026 o histórico da `main` foi reescrito (só as mensagens dos commits mudaram), e o `git pull` recusaria. O `git status --short` vem antes para mostrar se há algo alterado à mão na VPS; se não aparecer nada, pode seguir. Das próximas vezes, `git pull` volta a funcionar normalmente.
 
 **Conferir:** `ls /var/www/sol` mostra as pastas `api`, `painel` e `deploy`.
 

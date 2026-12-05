@@ -65,6 +65,8 @@ ssh -i $HOME\.ssh\sol_deploy -o IdentitiesOnly=yes ubuntu@IP_DA_VPS
 
 Tem que aparecer `Already up to date.` (ou `Já está atualizado.`) e a conexão fecha sozinha, sem abrir terminal.
 
+Se aparecer `fatal: Not possible to fast-forward`, a VPS ainda está com o histórico antigo da `main`: rode antes o comando do Passo 2 do [PASSO-A-PASSO.md](PASSO-A-PASSO.md) (`git reset --hard origin/main`).
+
 Agora tente mandar outro comando:
 
 ```powershell
