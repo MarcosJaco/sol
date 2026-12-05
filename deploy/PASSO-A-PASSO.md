@@ -11,30 +11,38 @@ O firewall continua igual (22, 80 e 443). O servidor Java e o banco escutam só 
 
 Faça **um passo por vez** e só siga quando a conferência do passo der certo.
 
-Toda vez que abrir uma sessão SSH na VPS, comece guardando o domínio numa variável (troque pelo seu):
+Toda vez que abrir uma sessão SSH na VPS, comece guardando o domínio numa variável:
 
 ```bash
-DOMINIO=solvoltaaomundo.duckdns.org
+DOMINIO=solvoltaaomundo.com.br
 ```
 
-Os comandos da VPS usam `$DOMINIO`. Nos comandos do PowerShell do PC, troque `SEU_DOMINIO` à mão.
+Os comandos da VPS usam `$DOMINIO`. O endereço com `www` também funciona e leva para o endereço sem `www`.
 
 ---
 
-## Passo 0: um domínio apontando para a VPS
+## Passo 0: o domínio apontando para a VPS
 
-O Let's Encrypt só emite certificado para um nome, então o site precisa de um domínio.
+O Let's Encrypt só emite certificado para um nome, então o site precisa de um domínio. O da agência é `solvoltaaomundo.com.br`, registrado no Registro.br, que também cuida do DNS dele.
 
-- **Grátis:** crie um subdomínio em https://www.duckdns.org (entra com conta do Google ou GitHub) e coloque o IP da VPS no campo "current ip".
-- **Pago, com cara de empresa:** registre um `.com.br` no https://registro.br (cerca de R$ 40 por ano) e crie um registro **A** apontando para o IP da VPS. Vale combinar com a Solange, porque o domínio fica sendo da agência.
+1. Entre em https://registro.br, abra o domínio `solvoltaaomundo.com.br` e clique em **Editar zona** (na seção DNS).
+2. Crie dois registros, os dois apontando para o IP da VPS:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | A | (vazio) | IP da VPS |
+   | A | www | IP da VPS |
+
+3. Salve. Se a VPS também tiver IPv6, crie os mesmos dois registros com tipo **AAAA** e o IPv6 dela; se não tiver, não crie (um AAAA errado faz o certificado falhar).
 
 **Conferir** (no PowerShell do seu PC):
 
 ```powershell
-nslookup SEU_DOMINIO
+nslookup solvoltaaomundo.com.br 1.1.1.1
+nslookup www.solvoltaaomundo.com.br 1.1.1.1
 ```
 
-Tem que aparecer o IP da VPS. Se não aparecer, espere alguns minutos (o DNS demora para espalhar).
+Os dois têm que mostrar o IP da VPS. No Registro.br costuma levar de 5 minutos a 2 horas; não siga para o Passo 1 antes disso, porque o Certbot precisa achar a VPS pelo nome.
 
 ---
 
@@ -45,7 +53,7 @@ Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do camin
 1. Diga ao Nginx qual é o nome do site:
 
    ```bash
-   sudo sed -i "s/server_name _;/server_name $DOMINIO;/" /etc/nginx/sites-available/sol
+   sudo sed -i "s/server_name _;/server_name $DOMINIO www.$DOMINIO;/" /etc/nginx/sites-available/sol
    sudo nginx -t && sudo systemctl reload nginx
    ```
 
@@ -53,10 +61,10 @@ Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do camin
 
    ```bash
    sudo apt install certbot python3-certbot-nginx -y
-   sudo certbot --nginx -d $DOMINIO
+   sudo certbot --nginx -d $DOMINIO -d www.$DOMINIO
    ```
 
-   Ele pergunta um e-mail (para avisos de vencimento) e pede para aceitar os termos. No fim, ele mesmo ajusta o Nginx e liga o redirecionamento de HTTP para HTTPS.
+   Ele pergunta um e-mail (para avisos de vencimento) e pede para aceitar os termos. Um certificado só vale para os dois nomes. No fim, ele mesmo ajusta o Nginx e liga o redirecionamento de HTTP para HTTPS.
 
 3. Teste a renovação automática (o certificado vale 90 dias e renova sozinho):
 
@@ -64,7 +72,7 @@ Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do camin
    sudo certbot renew --dry-run
    ```
 
-**Conferir:** abra `https://SEU_DOMINIO` no navegador. Tem que aparecer o cadeado, sem aviso.
+**Conferir:** abra `https://solvoltaaomundo.com.br` no navegador. Tem que aparecer o cadeado, sem aviso.
 
 **Conceito:** o certificado prova que o servidor é mesmo o dono do domínio, e o TLS cifra tudo o que passa entre o navegador e a VPS. Sem ele, qualquer um no caminho (Wi-Fi público, provedor) lê e altera o tráfego.
 
@@ -242,16 +250,18 @@ Se o `nginx -t` reclamar, volte a anterior com `sudo cp ~/nginx-sol-antes.conf /
 No PowerShell do seu PC:
 
 ```powershell
-curl.exe -sI http://SEU_DOMINIO/
-curl.exe -s https://SEU_DOMINIO/api/excursoes
-curl.exe -s -o NUL -w "%{http_code}`n" https://SEU_DOMINIO/README.md
-curl.exe -sI https://SEU_DOMINIO/ | findstr /i "strict content-security x-frame server"
-java -jar api\sol-cli\target\sol-cli.jar orcamento warner 2 1 --servidor https://SEU_DOMINIO
+curl.exe -sI http://solvoltaaomundo.com.br/
+curl.exe -sI https://www.solvoltaaomundo.com.br/
+curl.exe -s https://solvoltaaomundo.com.br/api/excursoes
+curl.exe -s -o NUL -w "%{http_code}`n" https://solvoltaaomundo.com.br/README.md
+curl.exe -sI https://solvoltaaomundo.com.br/ | findstr /i "strict content-security x-frame server"
+java -jar api\sol-cli\target\sol-cli.jar orcamento warner 2 1 --servidor https://solvoltaaomundo.com.br
 ```
 
 | O que testar | Esperado |
 |---|---|
 | HTTP | `301` para `https://` |
+| `https://www.` | `301` para o endereço sem `www` |
 | `/api/excursoes` | JSON sem `custoPorPessoa`, `fornecedor` nem números de vagas |
 | `/README.md` | `404` (antes dava 200) |
 | Cabeçalhos | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`; `Server: nginx` sem versão |
@@ -266,7 +276,7 @@ sudo ufw status
 
 5000 e 5432 só em `127.0.0.1`; o firewall continua com 22, 80 e 443.
 
-Abra também `https://SEU_DOMINIO/painel` e entre com o usuário `solange` e a senha inicial. Esses prints servem para as Figuras 2 a 4 do relatório e para o Apêndice B.
+Abra também `https://solvoltaaomundo.com.br/painel` e entre com o usuário `solange` e a senha inicial. Esses prints servem para as Figuras 2 a 4 do relatório e para o Apêndice B.
 
 Opcional: teste o HTTPS em https://www.ssllabs.com/ssltest/ (a nota esperada é A).
 
