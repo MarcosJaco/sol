@@ -33,11 +33,11 @@ Precisa do [JDK 21](https://adoptium.net/temurin/releases/?version=21) (`winget 
 powershell -ExecutionPolicy Bypass -File api\configurar.ps1
 ```
 
-**2. Compilar e subir o servidor.** O `package` compila o servidor e o cliente e roda os testes. Na primeira vez o servidor cria as tabelas (Flyway) e importa `data/excursoes.json`.
+**2. Compilar e subir o servidor.** O `clean package` apaga a compilação anterior, compila o servidor e o cliente e roda os testes. Na primeira vez o servidor cria as tabelas (Flyway) e importa `data/excursoes.json`.
 
 ```powershell
 cd api
-.\mvnw.cmd package
+.\mvnw.cmd clean package
 java -jar sol-api\target\sol-api.jar
 ```
 

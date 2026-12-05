@@ -146,6 +146,6 @@ if ($gerada) { Write-Host "  Senha gerada (anote agora, ela não será mostrada 
 Write-Host "  A senha vira um hash no banco na primeira vez que o servidor rodar."
 Write-Host ""
 Write-Host "Próximos passos (na pasta api):"
-Write-Host "  .\mvnw.cmd package                      (compila e roda os testes)"
+Write-Host "  .\mvnw.cmd clean package                (compila e roda os testes)"
 Write-Host "  java -jar sol-api\target\sol-api.jar    (servidor + site em https://localhost:7124)"
 Write-Host "  java -jar sol-cli\target\sol-cli.jar    (cliente de terminal, em outro terminal)"

@@ -175,7 +175,7 @@ Tem que aparecer só `127.0.0.1:5432` (e talvez `[::1]:5432`), nunca `0.0.0.0`. 
 No PowerShell, na pasta `sol` do repositório:
 
 ```powershell
-api\mvnw.cmd -f api\pom.xml package
+api\mvnw.cmd -f api\pom.xml clean package
 scp api\sol-api\target\sol-api.jar ubuntu@IP_DA_VPS:~/sol-api.jar
 ```
 
