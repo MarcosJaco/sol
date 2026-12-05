@@ -1,0 +1,124 @@
+# Compila e testa o servidor e o cliente (Java) em todo push e pull request. Quando a main muda,
+# entra na VPS e atualiza o site com git pull.
+#
+# A chave usada aqui só consegue fazer uma coisa na VPS: o authorized_keys
+# prende ela ao comando "cd /var/www/sol && git pull --ff-only".
+# Configuração: deploy/PUBLICACAO-AUTOMATICA.md
+
+name: Compilar e publicar
+
+on:
+  push:
+    branches: [main, projeto-integrador]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Banco descartável só para os testes de integração (some no fim da execução).
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: sol_teste
+          POSTGRES_USER: sol_teste
+          POSTGRES_PASSWORD: sol_teste
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sol_teste"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # O Maven baixado pelo mvnw fica guardado entre execuções.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}
+
+      # Uma falha de rede no download do Maven não deve derrubar o CI: tenta até 3 vezes.
+      - name: Baixar o Maven
+        working-directory: api
+        run: |
+          for tentativa in 1 2 3; do
+            ./mvnw -B -q --version && exit 0
+            echo "::warning::Download do Maven falhou (tentativa $tentativa de 3)."
+            sleep 15
+          done
+          exit 1
+
+      - name: Compilar e testar servidor e cliente
+        working-directory: api
+        env:
+          SOL_TESTE_BANCO_URL: jdbc:postgresql://localhost:5432/sol_teste
+          SOL_TESTE_BANCO_USUARIO: sol_teste
+          SOL_TESTE_BANCO_SENHA: sol_teste
+        run: ./mvnw -B verify
+
+      - name: Conferir o JSON das excursões
+        run: python3 -m json.tool data/excursoes.json > /dev/null
+
+      - name: Guardar os .jar gerados
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            api/sol-api/target/sol-api.jar
+            api/sol-cli/target/sol-cli.jar
+          retention-days: 7
+
+  publicar:
+    needs: compilar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: producao
+    concurrency:
+      group: publicar
+      cancel-in-progress: false
+    steps:
+      - name: Atualizar o site na VPS
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USUARIO: ${{ secrets.VPS_USUARIO }}
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$CHAVE" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::warning::Secrets da VPS ainda não configurados. Veja deploy/PUBLICACAO-AUTOMATICA.md."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # StrictHostKeyChecking=yes: se a VPS não for a de sempre, a conexão para.
+          ssh -i ~/.ssh/deploy \
+              -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+              "${USUARIO:-ubuntu}@$HOST"
+          rm -f ~/.ssh/deploy
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Avisar se o servidor Java mudou
+        if: github.event_name == 'push'
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$ANTES" 2>/dev/null && ! git diff --quiet "$ANTES" HEAD -- api/; then
+            echo "::warning::O código em api/ mudou. O site já foi atualizado, mas o servidor Java precisa ser publicado de novo (Passo 5 do deploy/PASSO-A-PASSO.md)."
+          fi

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0A1F4D">
+  <title>Painel · Sol Volta ao Mundo</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="painel.css">
+  <script src="painel.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- Login -->
+  <main class="login" id="login">
+    <div class="login__sun" aria-hidden="true"></div>
+    <form class="login__card" id="loginForm" novalidate>
+      <img class="login__logo" src="../assets/logo-original.jpg" alt="" width="64" height="64">
+      <p class="eyebrow">Sol Volta ao Mundo</p>
+      <h1>Área da Solange</h1>
+      <p class="login__lead">Atualize preços, vagas e o que aparece no site.</p>
+      <label class="field">
+        <span>Usuário</span>
+        <input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" value="solange" required maxlength="40">
+      </label>
+      <label class="field">
+        <span>Senha</span>
+        <input name="senha" type="password" autocomplete="current-password" required maxlength="200">
+      </label>
+      <p class="msg" id="loginMsg" role="alert"></p>
+      <button class="btn btn--gold btn--block" type="submit">Entrar</button>
+      <p class="login__safe"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg> Conexão protegida por HTTPS. A sessão termina ao fechar a página.</p>
+      <a class="login__back" href="../">← Voltar ao site</a>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <a class="top__brand" href="../" target="_blank" rel="noopener">
+        <img src="../assets/logo-original.jpg" alt="" width="36" height="36"><span>Painel</span>
+      </a>
+      <nav class="top__nav" aria-label="Conta">
+        <a class="chip" href="../#excursoes" target="_blank" rel="noopener" aria-label="Ver site"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver site</span></a>
+        <button class="chip" type="button" id="btnSenha" aria-label="Trocar senha"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Senha</span></button>
+        <button class="chip" type="button" id="btnSair" aria-label="Sair"><svg class="i" aria-hidden="true"><use href="#i-out"/></svg><span>Sair</span></button>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <section class="hello">
+        <p class="eyebrow" id="hoje"></p>
+        <h1 id="ola">Olá!</h1>
+        <ul class="stats" id="stats" aria-label="Resumo"></ul>
+      </section>
+      <ul class="cards" id="cards" aria-live="polite"></ul>
+      <p class="foot">Os campos de custo, fornecedor, vagas e observações são internos: nunca aparecem no site.</p>
+    </main>
+  </div>
+
+  <!-- Trocar senha -->
+  <dialog class="dlg" id="dlgSenha" aria-labelledby="dlgSenhaT">
+    <form id="senhaForm" novalidate>
+      <h2 id="dlgSenhaT">Trocar senha</h2>
+      <label class="field"><span>Senha atual</span>
+        <input name="senhaAtual" type="password" autocomplete="current-password" required maxlength="200"></label>
+      <label class="field"><span>Nova senha <small>(mínimo 10 caracteres)</small></span>
+        <input name="novaSenha" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+      <label class="field"><span>Repita a nova senha</span>
+        <input name="confirma" type="password" autocomplete="new-password" required maxlength="200"></label>
+      <p class="msg" id="senhaMsg" role="alert"></p>
+      <div class="dlg__actions">
+        <button class="btn btn--ghost" type="button" value="cancel" id="senhaCancelar">Cancelar</button>
+        <button class="btn btn--gold" type="submit">Salvar senha</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Arquivos que rodam no Linux (VPS e GitHub Actions) precisam de fim de linha LF
+deploy/* text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+api/mvnw text eol=lf
+api/.mvn/wrapper/maven-wrapper.properties text eol=lf
+# Scripts do Windows ficam com CRLF
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

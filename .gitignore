@@ -1,0 +1,16 @@
+# saída do Maven (inclui os .jar gerados)
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# segredos locais nunca vão para o repositório
+# (o configurar.ps1 grava em %USERPROFILE%\.sol-api, fora daqui)
+.env
+*.p12
+segredos.properties
