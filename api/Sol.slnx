@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Sol.Api/Sol.Api.csproj" />
+  <Project Path="Sol.Cli/Sol.Cli.csproj" />
+</Solution>

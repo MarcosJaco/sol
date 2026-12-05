@@ -1,0 +1,12 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# segredos locais nunca vão para o repositório
+appsettings.*.local.json
+.env
+
+# saída do dotnet publish (Passo 5 do deploy)
+publicar/

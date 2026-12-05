@@ -1,0 +1,33 @@
+# Serviço do systemd que mantém o Sol.Api rodando (sobe junto com a VPS e reinicia se cair).
+# Instalação: sudo cp sol-api.service /etc/systemd/system/
+
+[Unit]
+Description=Sol Volta ao Mundo - servidor C# (Sol.Api)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=solapi
+Group=solapi
+WorkingDirectory=/opt/sol-api
+ExecStart=/opt/sol-api/Sol.Api
+EnvironmentFile=/etc/sol-api/sol-api.env
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=sol-api
+
+# Endurecimento: o processo não ganha privilégios, não escreve no sistema,
+# não enxerga /home e só abre conexões de rede comuns.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

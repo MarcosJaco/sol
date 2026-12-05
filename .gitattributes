@@ -1,0 +1,4 @@
+# Arquivos que rodam no Linux da VPS precisam de fim de linha LF
+deploy/* text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf

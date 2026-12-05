@@ -1,0 +1,277 @@
+# Colocar o servidor C# e o HTTPS na VPS
+
+Continuação do deploy da VPS. Hoje o Nginx entrega os arquivos do site direto, por HTTP. No fim deste guia fica assim:
+
+```
+visitante ──HTTPS──► Nginx (porta 443) ──► Sol.Api em 127.0.0.1:5000 ──► PostgreSQL em 127.0.0.1:5432
+                     só ele fala com a internet    invisível de fora           invisível de fora
+```
+
+O firewall continua igual (22, 80 e 443). O servidor C# e o banco escutam só dentro da própria máquina, então não precisam de porta nova.
+
+Faça **um passo por vez** e só siga quando a conferência do passo der certo.
+
+Toda vez que abrir uma sessão SSH na VPS, comece guardando o domínio numa variável (troque pelo seu):
+
+```bash
+DOMINIO=solvoltaaomundo.duckdns.org
+```
+
+Os comandos da VPS usam `$DOMINIO`. Nos comandos do PowerShell do PC, troque `SEU_DOMINIO` à mão.
+
+---
+
+## Passo 0: um domínio apontando para a VPS
+
+O Let's Encrypt só emite certificado para um nome, então o site precisa de um domínio.
+
+- **Grátis:** crie um subdomínio em https://www.duckdns.org (entra com conta do Google ou GitHub) e coloque o IP da VPS no campo "current ip".
+- **Pago, com cara de empresa:** registre um `.com.br` no https://registro.br (cerca de R$ 40 por ano) e crie um registro **A** apontando para o IP da VPS. Vale combinar com a Solange, porque o domínio fica sendo da agência.
+
+**Conferir** (no PowerShell do seu PC):
+
+```powershell
+nslookup SEU_DOMINIO
+```
+
+Tem que aparecer o IP da VPS. Se não aparecer, espere alguns minutos (o DNS demora para espalhar).
+
+---
+
+## Passo 1: HTTPS no site que já está no ar
+
+Primeiro o HTTPS, ainda com o site estático. Assim nada quebra no meio do caminho.
+
+1. Diga ao Nginx qual é o nome do site:
+
+   ```bash
+   sudo sed -i "s/server_name _;/server_name $DOMINIO;/" /etc/nginx/sites-available/sol
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+2. Instale o Certbot e peça o certificado:
+
+   ```bash
+   sudo apt install certbot python3-certbot-nginx -y
+   sudo certbot --nginx -d $DOMINIO
+   ```
+
+   Ele pergunta um e-mail (para avisos de vencimento) e pede para aceitar os termos. No fim, ele mesmo ajusta o Nginx e liga o redirecionamento de HTTP para HTTPS.
+
+3. Teste a renovação automática (o certificado vale 90 dias e renova sozinho):
+
+   ```bash
+   sudo certbot renew --dry-run
+   ```
+
+**Conferir:** abra `https://SEU_DOMINIO` no navegador. Tem que aparecer o cadeado, sem aviso.
+
+**Conceito:** o certificado prova que o servidor é mesmo o dono do domínio, e o TLS cifra tudo o que passa entre o navegador e a VPS. Sem ele, qualquer um no caminho (Wi-Fi público, provedor) lê e altera o tráfego.
+
+---
+
+## Passo 2: trazer o código novo
+
+No GitHub, aprove o pull request do Projeto Integrador (ele leva o servidor C#, o painel e estes arquivos para a `main`). Depois, na VPS:
+
+```bash
+cd /var/www/sol && git pull
+```
+
+**Conferir:** `ls /var/www/sol` mostra as pastas `api`, `painel` e `deploy`.
+
+---
+
+## Passo 3: usuário do serviço e arquivo de segredos
+
+O servidor C# vai rodar com um usuário próprio, sem senha, sem pasta pessoal e sem poder abrir um terminal. Se alguém um dia explorar uma falha nele, fica preso a esse usuário.
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin solapi
+sudo mkdir -p /etc/sol-api /opt/sol-api
+```
+
+Agora gere os segredos. Eles são sorteados pelo próprio servidor e ficam num arquivo que só o root lê:
+
+```bash
+SENHA_DB=$(openssl rand -hex 24)
+JWT=$(openssl rand -hex 32)
+SENHA_SOL=$(openssl rand -base64 12)
+
+sudo tee /etc/sol-api/sol-api.env > /dev/null <<EOF
+ASPNETCORE_ENVIRONMENT=Production
+ASPNETCORE_URLS=http://127.0.0.1:5000
+AllowedHosts=$DOMINIO
+Site__Raiz=/var/www/sol
+ConnectionStrings__Sol=Host=localhost;Port=5432;Database=sol_viagens;Username=sol_app;Password=$SENHA_DB
+Jwt__Chave=$JWT
+Admin__Usuario=solange
+Admin__SenhaInicial=$SENHA_SOL
+DOTNET_EnableDiagnostics=0
+EOF
+
+sudo chmod 600 /etc/sol-api/sol-api.env
+echo "Senha inicial do painel: $SENHA_SOL"
+```
+
+**Anote a senha inicial do painel no seu gerenciador de senhas.** É ela que a Solange usa no primeiro login; depois ela troca pelo botão "Senha" do painel.
+
+**Não feche o terminal ainda:** o Passo 4 usa a variável `SENHA_DB`.
+
+**Conferir:**
+
+```bash
+sudo ls -l /etc/sol-api/sol-api.env
+```
+
+Tem que aparecer `-rw-------` e dono `root`.
+
+**Conceito:** segredo nunca vai para o Git. O modelo sem valores está em `deploy/sol-api.env.exemplo`; o arquivo de verdade só existe na VPS.
+
+---
+
+## Passo 4: PostgreSQL
+
+```bash
+sudo apt install postgresql -y
+sudo -u postgres psql -v usuario=sol_app -v senha="$SENHA_DB" -v banco=sol_viagens -f /var/www/sol/api/db/criar-banco.sql
+```
+
+O script cria o usuário `sol_app`, que só é dono do próprio banco e não é administrador do PostgreSQL (menor privilégio).
+
+**Conferir:**
+
+```bash
+sudo ss -tlnp | grep 5432
+```
+
+Tem que aparecer só `127.0.0.1:5432` (e talvez `[::1]:5432`), nunca `0.0.0.0`. Ou seja, o banco não aceita conexão de fora.
+
+> Se você fechou o terminal e perdeu a `SENHA_DB`, recupere do arquivo:
+> `SENHA_DB=$(sudo grep -oP 'Password=\K[^;]+' /etc/sol-api/sol-api.env)`
+
+---
+
+## Passo 5: publicar o servidor C# (no seu PC)
+
+No PowerShell, na pasta `sol` do repositório:
+
+```powershell
+dotnet publish api/Sol.Api -c Release -r linux-x64 --self-contained true -o publicar/sol-api
+scp -r publicar/sol-api ubuntu@IP_DA_VPS:~/sol-api-nova
+```
+
+`--self-contained` junta o .NET dentro da pasta, então a VPS não precisa ter o .NET instalado.
+
+Na VPS, copie para o lugar definitivo:
+
+```bash
+sudo rm -rf /opt/sol-api/*
+sudo cp -r ~/sol-api-nova/. /opt/sol-api/
+sudo chown -R root:root /opt/sol-api
+sudo chmod 755 /opt/sol-api/Sol.Api
+rm -rf ~/sol-api-nova
+```
+
+Os arquivos ficam do root: o `solapi` consegue rodar o programa, mas não consegue alterá-lo.
+
+**Conferir:** `ls -l /opt/sol-api/Sol.Api` mostra `-rwxr-xr-x root root`.
+
+---
+
+## Passo 6: ligar o serviço
+
+```bash
+sudo cp /var/www/sol/deploy/sol-api.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sol-api
+sudo systemctl status sol-api --no-pager
+```
+
+Tem que aparecer `active (running)`. Para ver o que o servidor escreveu:
+
+```bash
+sudo journalctl -u sol-api -n 30 --no-pager
+```
+
+Na primeira vez ele cria as tabelas, importa as excursões e cria o login da Solange.
+
+**Conferir:**
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5000/api/excursoes
+curl -s -H "X-Forwarded-Proto: https" http://127.0.0.1:5000/api/excursoes | head -c 300; echo
+```
+
+O primeiro tem que dar **400**: o servidor recusa a API sem HTTPS. O segundo finge que a conexão veio do Nginx por HTTPS e devolve o JSON das excursões.
+
+Depois do primeiro login funcionar, apague a senha inicial do arquivo (ela só é usada quando ainda não existe nenhum login):
+
+```bash
+sudo sed -i '/^Admin__SenhaInicial=/d' /etc/sol-api/sol-api.env
+sudo systemctl restart sol-api
+```
+
+---
+
+## Passo 7: Nginx repassando para o C#
+
+Guarde a configuração atual e troque pela nova:
+
+```bash
+sudo cp /etc/nginx/sites-available/sol ~/nginx-sol-antes.conf
+sudo sed "s/SEU_DOMINIO/$DOMINIO/g" /var/www/sol/deploy/nginx-sol.conf | sudo tee /etc/nginx/sites-available/sol > /dev/null
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Se o `nginx -t` reclamar, volte a anterior com `sudo cp ~/nginx-sol-antes.conf /etc/nginx/sites-available/sol` e me mande o erro.
+
+**Conceito:** isso é um **proxy reverso**. O Nginx cuida do HTTPS e repassa cada pedido para o C#, avisando por cabeçalho (`X-Forwarded-Proto`) que a conexão chegou cifrada e qual é o IP real do visitante. Agora quem decide o que pode ser entregue é o servidor C#: código-fonte, README e scripts deixam de ser acessíveis.
+
+---
+
+## Passo 8: conferir tudo (e tirar os prints para o relatório)
+
+No PowerShell do seu PC:
+
+```powershell
+curl.exe -sI http://SEU_DOMINIO/
+curl.exe -s https://SEU_DOMINIO/api/excursoes
+curl.exe -s -o NUL -w "%{http_code}`n" https://SEU_DOMINIO/README.md
+curl.exe -sI https://SEU_DOMINIO/ | findstr /i "strict content-security x-frame server"
+dotnet run --project api/Sol.Cli -- orcamento warner 2 1 --servidor https://SEU_DOMINIO
+```
+
+| O que testar | Esperado |
+|---|---|
+| HTTP | `301` para `https://` |
+| `/api/excursoes` | JSON sem `custoPorPessoa`, `fornecedor` nem números de vagas |
+| `/README.md` | `404` (antes dava 200) |
+| Cabeçalhos | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`; `Server: nginx` sem versão |
+| Cliente de terminal | orçamento de 825 € e a linha com a versão do TLS |
+
+Na VPS:
+
+```bash
+sudo ss -tlnp | grep -E ':5000|:5432'
+sudo ufw status
+```
+
+5000 e 5432 só em `127.0.0.1`; o firewall continua com 22, 80 e 443.
+
+Abra também `https://SEU_DOMINIO/painel` e entre com o usuário `solange` e a senha inicial. Esses prints servem para as Figuras 2 a 4 do relatório e para o Apêndice B.
+
+Opcional: teste o HTTPS em https://www.ssllabs.com/ssltest/ (a nota esperada é A).
+
+---
+
+## Depois: como atualizar
+
+- **Mudou só o site** (HTML, CSS, JS, imagens): `cd /var/www/sol && git pull`. Não precisa reiniciar nada.
+- **Mudou o servidor C#:** repita o Passo 5 e rode `sudo systemctl restart sol-api`.
+- **Preço, vagas e visibilidade:** a Solange muda pelo painel. O `data/excursoes.json` só é lido na primeira vez, para encher o banco vazio.
+
+## Ainda falta (próximos passos)
+
+- Cópia de segurança diária do banco (`pg_dump` agendado).
+- Publicação automática pelo GitHub Actions (Passos 10 e 11 do outro guia).
