@@ -41,6 +41,23 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # O Maven baixado pelo mvnw fica guardado entre execuções.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}
+
+      # Uma falha de rede no download do Maven não deve derrubar o CI: tenta até 3 vezes.
+      - name: Baixar o Maven
+        working-directory: api
+        run: |
+          for tentativa in 1 2 3; do
+            ./mvnw -B -q --version && exit 0
+            echo "::warning::Download do Maven falhou (tentativa $tentativa de 3)."
+            sleep 15
+          done
+          exit 1
+
       - name: Compilar e testar servidor e cliente
         working-directory: api
         env:
